@@ -1,0 +1,14 @@
+id = "cloud-chat-cloudhttp-string-error"
+kind = "fix"
+repo = "cloud-chat"
+base = "45322eb5a35f81e2c8d29f2a3d0b5b741871acd4"
+instruction = "When a provider returns its error as a plain string ({\"error\": \"model does not support chat\"}), the exception message has no detail, just 'error (HTTP 400)'."
+files = ["src/main/java/com/lantz/cloudchat/CloudHttp.java"]
+grade = "./gradlew test --tests 'com.lantz.cloudchat.CloudHttpTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+notes = "errorDetail no longer handles a textual error field"
+
+[[plant]]
+file = "src/main/java/com/lantz/cloudchat/CloudHttp.java"
+find = "String text = error.isTextual() ? error.asText() : error.path(\"message\").asText(\"\");"
+replace = "String text = error.path(\"message\").asText(\"\");"

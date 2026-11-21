@@ -1,0 +1,12 @@
+id = "mcpclient-optional-params"
+kind = "feature"
+repo = "mcpclient"
+base = "d173e9bedd9beaf21f9058d5f7bdd1e9f7f46bda"
+fix = "9cf82860f86c6a0540ee0257e88f22f8711d391c"
+instruction = """Tool parameters should say whether they're optional. Give ToolParameter a third component, boolean optional, keeping the two-argument constructor (not optional). When McpClientSupport builds tool definitions from a server's tool schemas, a parameter is optional when it isn't in the schema's required list; with no required list at all, every parameter is optional."""
+files = ["src/main/java/com/lantz/mcpclient/McpClientSupport.java", "src/main/java/com/lantz/mcpserver/pojo/ToolParameter.java"]
+hidden_tests = ["src/test/java/com/lantz/mcpclient/McpClientSupportTest.java", "src/test/java/com/lantz/mcpserver/pojo/ToolDefinitionTest.java"]
+grade = "./gradlew test --tests 'com.lantz.mcpclient.McpClientSupportTest' --tests 'com.lantz.mcpserver.pojo.ToolDefinitionTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+java = "21"
+notes = "2026-07-10: Added optional parameters"

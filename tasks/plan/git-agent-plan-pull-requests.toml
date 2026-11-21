@@ -1,0 +1,9 @@
+id = "git-agent-plan-pull-requests"
+kind = "plan"
+repo = "git-agent"
+base = "81f6226f2f7e0d336379142a665cce044b781ab2"
+instruction = "git-agent's write-back tools push proposal branches straight to the repos on Forgejo and leave merging to someone running git by hand. Plan moving them to pull requests: reviewed on Forgejo, checked by CI, and revisable."
+files = ["CLAUDE.md"]
+grade = "judge"
+# Step 3: the judge scores the plan 0-1 against this rubric (what was actually done).
+rubric = ["git-agent gets its own Forgejo user, SSH key and token, and pushes to its own forks", "Each write-back job ends in a pull request into the org repo with a reviewer, labelled", "CI runs on the pull request, and a failed check can be repaired with new commits", "Review comments or 'request changes' get revisions; a cap on rounds per pull request", "No state on git-agent's disk: the issues, pull requests and labels are the state", "Phased rollout behind a switch, with branch protection on master once it works"]

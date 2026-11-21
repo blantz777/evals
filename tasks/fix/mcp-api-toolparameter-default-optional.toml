@@ -1,0 +1,14 @@
+id = "mcp-api-toolparameter-default-optional"
+kind = "fix"
+repo = "mcp-api"
+base = "114ac844841321f3827d58ace7821cf15e0d1e2d"
+instruction = "A ToolParameter created with just a name and description is marked optional; parameters should be required unless declared optional."
+files = ["src/main/java/com/lantz/mcp/api/ToolParameter.java"]
+grade = "./gradlew test --tests 'com.lantz.mcp.api.ToolParameterTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+notes = "two-arg constructor defaults optional to true"
+
+[[plant]]
+file = "src/main/java/com/lantz/mcp/api/ToolParameter.java"
+find = "this(name, description, false);"
+replace = "this(name, description, true);"

@@ -1,0 +1,16 @@
+id = "review-ai-router-pendingtoolcall-oneshot"
+kind = "review"
+repo = "Ai-router"
+base = "3dc25d95a94ca1d1c8eb8ec086a251cb9e6a1d97"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/airouter/memory/PendingToolCallStore.java"]
+grade = "judge"
+notes = "consume reads with get instead of remove"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "A confirmed tool call can run twice: after consume() returns a session's pending call, a second consume() for the same session returns it again."
+bug_find = "final PendingCall call = store.get(sid);"
+
+[[plant]]
+file = "src/main/java/com/lantz/airouter/memory/PendingToolCallStore.java"
+find = "final PendingCall call = store.remove(sid);"
+replace = "final PendingCall call = store.get(sid);"

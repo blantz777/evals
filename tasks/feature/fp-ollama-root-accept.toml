@@ -1,0 +1,10 @@
+id = "fp-ollama-root-accept"
+kind = "feature"
+repo = "frontend-protocols"
+base = "5f3f0ee9cc7622ba57f5cc6bbb046159b2228428"
+fix = "a3752750cca738753b5e643b891d74ebce40e71f"
+instruction = "GET / on the Ollama controller should answer \"Ollama is running\" as text/plain whatever the request's Accept header asks for, like real Ollama does. Today a client sending Accept: application/json gets HTTP 406."
+files = ["src/main/java/com/lantz/protocol/ollama/OllamaController.java"]
+hidden_tests = ["src/test/java/com/lantz/protocol/ollama/OllamaControllerTest.java"]
+grade = "./gradlew test --tests 'com.lantz.protocol.ollama.OllamaControllerTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 900

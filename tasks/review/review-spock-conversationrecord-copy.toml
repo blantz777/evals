@@ -1,0 +1,16 @@
+id = "review-spock-conversationrecord-copy"
+kind = "review"
+repo = "spock"
+base = "5be36f28adaa28ed46ca3302293beceda665dbbc"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/spock/conversations/ConversationRecord.java"]
+grade = "judge"
+notes = "wraps the caller's list instead of copying it"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "A ConversationRecord's messages change when the caller later modifies the list it was built from; the record should keep the messages it was given."
+bug_find = "java.util.Collections.unmodifiableList(messages)"
+
+[[plant]]
+file = "src/main/java/com/lantz/spock/conversations/ConversationRecord.java"
+find = "List.copyOf(messages)"
+replace = "java.util.Collections.unmodifiableList(messages)"

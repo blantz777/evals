@@ -1,0 +1,11 @@
+id = "git-agent-issue-labels"
+kind = "fix"
+repo = "git-agent"
+base = "e9e019c8592c6884f5126f518e251e007949b005"
+fix = "4fbc111c979d615bff27191011ba20995d84f8f4"
+instruction = """Filing an issue with labels fails: Forgejo answers 422 'cannot unmarshal string into ... labels of type int64'. Creating an issue takes label ids, but createIssue sends label names. Setting labels on an existing issue (PUT .../issues/{n}/labels) does take names. Make createIssue file the issue without labels, then set its labels by name, and return the issue with those labels; with no labels, make only the one call."""
+files = ["src/main/java/com/lantz/gitagent/forgejo/ForgejoClient.java"]
+hidden_tests = ["src/test/java/com/lantz/gitagent/forgejo/ForgejoClientTest.java"]
+grade = "./gradlew test --tests 'com.lantz.gitagent.forgejo.ForgejoClientTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+notes = "2026-11-20: ForgejoClient: set a new issue's labels by name after creating it"

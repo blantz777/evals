@@ -1,0 +1,11 @@
+id = "git-agent-pull-body"
+kind = "feature"
+repo = "git-agent"
+base = "4fbc111c979d615bff27191011ba20995d84f8f4"
+fix = "d10aedffda43a534bbd538af1821b411fe8d585d"
+instruction = """A pull request's description is the tool's report, which ends with 'To accept:' and 'To discard:' blocks of git commands for a proposal branch on origin. In a pull request from git-agent's fork those commands are wrong; the PR's Merge and Close buttons do that job. Add a static IssueQueue.pullBody(String report) that returns the report without those two command blocks (each a label line followed by a fenced block), and use it for the description of the pull requests IssueQueue opens."""
+files = ["src/main/java/com/lantz/gitagent/pulls/IssueQueue.java"]
+hidden_tests = ["src/test/java/com/lantz/gitagent/pulls/IssueQueueTest.java"]
+grade = "./gradlew test --tests 'com.lantz.gitagent.pulls.IssueQueueTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+notes = "2026-11-20: PR descriptions leave out the manual merge/delete commands"

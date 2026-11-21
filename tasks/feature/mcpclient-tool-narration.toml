@@ -1,0 +1,12 @@
+id = "mcpclient-tool-narration"
+kind = "feature"
+repo = "mcpclient"
+base = "ff2958ad06cab0243ca4fbbbd9415f990ac163e7"
+fix = "a031485165deb83fd63d4b3a443ab340fd09d9c7"
+instruction = """Tools need a flag saying whether their result should be narrated by an LLM before it goes back to the client. Add a boolean needsNarration to ToolDefinition: a six-argument constructor (name, description, parameters, matcher, executor, needsNarration) that still rejects a null name, description, matcher or executor, an accessor needsNarration(), and a ToolDefinition.of(...) overload that takes it. The existing five-argument of(...) keeps working, with needsNarration false."""
+files = ["src/main/java/com/lantz/mcpserver/pojo/ToolDefinition.java"]
+hidden_tests = ["src/test/java/com/lantz/mcpserver/pojo/ToolDefinitionTest.java"]
+grade = "./gradlew test --tests 'com.lantz.mcpserver.pojo.ToolDefinitionTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+java = "21"
+notes = "2026-06-08: Minor change"

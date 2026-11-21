@@ -1,0 +1,16 @@
+id = "review-git-agent-buildscore-stage-order"
+kind = "review"
+repo = "git-agent"
+base = "19ecd53084daba7441229ab23f8deecfa9a792af"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/gitagent/tools/BuildScore.java"]
+grade = "judge"
+notes = "inverted stage comparison in worseThan"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "BuildScore ranks a build that fails at an earlier stage as better than one that got further: e.g. a round whose tests ran and failed is judged worse than one where bundling failed before tests ran."
+bug_find = "return stage > before.stage ||"
+
+[[plant]]
+file = "src/main/java/com/lantz/gitagent/tools/BuildScore.java"
+find = "return stage < before.stage ||"
+replace = "return stage > before.stage ||"

@@ -1,0 +1,16 @@
+id = "review-ai-router-sessionmemory-eviction"
+kind = "review"
+repo = "Ai-router"
+base = "3dc25d95a94ca1d1c8eb8ec086a251cb9e6a1d97"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/airouter/memory/SessionMemoryStore.java"]
+grade = "judge"
+notes = "eviction cutoff computed with plusSeconds instead of minusSeconds"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "Idle-session eviction removes sessions that were used moments ago, not just those idle longer than memory.session-timeout-minutes."
+bug_find = "Instant.now().plusSeconds(timeoutMinutes * 60)"
+
+[[plant]]
+file = "src/main/java/com/lantz/airouter/memory/SessionMemoryStore.java"
+find = "Instant.now().minusSeconds(timeoutMinutes * 60)"
+replace = "Instant.now().plusSeconds(timeoutMinutes * 60)"

@@ -1,0 +1,12 @@
+id = "ingest-watcher-tests-ingestactivitytracker"
+kind = "tests"
+repo = "ingest-watcher"
+base = "6c6cc17e1ed7a4a4d1b0fbfb6256374e7f2139bb"
+instruction = "Write JUnit 5 tests for IngestActivityTracker, in src/test/java/com/lantz/ingest/status/IngestActivityTrackerTest.java: cover each public method and its branches, using the libraries the module already tests with. The tests must pass."
+files = ["src/test/java/com/lantz/ingest/status/IngestActivityTrackerTest.java", "src/main/java/com/lantz/ingest/status/IngestActivityTracker.java"]
+grade = "./gradlew test --tests 'com.lantz.ingest.status.IngestActivityTrackerTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+# Step 3: the existing test file is removed before the model sees the repo; the score is the line coverage of the class its tests reach (JaCoCo), passing at min_coverage.
+remove = ["src/test/java/com/lantz/ingest/status/IngestActivityTrackerTest.java"]
+subject = "src/main/java/com/lantz/ingest/status/IngestActivityTracker.java"
+min_coverage = 0.8

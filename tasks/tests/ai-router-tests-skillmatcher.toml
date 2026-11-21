@@ -1,0 +1,12 @@
+id = "ai-router-tests-skillmatcher"
+kind = "tests"
+repo = "Ai-router"
+base = "3dc25d95a94ca1d1c8eb8ec086a251cb9e6a1d97"
+instruction = "Write JUnit 5 tests for SkillMatcher, in src/test/java/com/lantz/airouter/skills/SkillMatcherTest.java: cover each public method and its branches, using the libraries the module already tests with. The tests must pass."
+files = ["src/test/java/com/lantz/airouter/skills/SkillMatcherTest.java", "src/main/java/com/lantz/airouter/skills/SkillMatcher.java"]
+grade = "./gradlew test --tests 'com.lantz.airouter.skills.SkillMatcherTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+# Step 3: the existing test file is removed before the model sees the repo; the score is the line coverage of the class its tests reach (JaCoCo), passing at min_coverage.
+remove = ["src/test/java/com/lantz/airouter/skills/SkillMatcherTest.java"]
+subject = "src/main/java/com/lantz/airouter/skills/SkillMatcher.java"
+min_coverage = 0.8

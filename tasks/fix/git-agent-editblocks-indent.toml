@@ -1,0 +1,14 @@
+id = "git-agent-editblocks-indent"
+kind = "fix"
+repo = "git-agent"
+base = "19ecd53084daba7441229ab23f8deecfa9a792af"
+instruction = "When an edit block's SEARCH starts with a blank line and only matches the file ignoring indentation, the replacement lines come out with the wrong indentation."
+files = ["src/main/java/com/lantz/gitagent/tools/EditBlocks.java"]
+grade = "./gradlew test --tests 'com.lantz.gitagent.tools.EditBlocksTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+notes = "indent shift measured from the first matched line instead of the first non-blank one"
+
+[[plant]]
+file = "src/main/java/com/lantz/gitagent/tools/EditBlocks.java"
+find = "int shift = indent(lines.get(found + k))"
+replace = "int shift = indent(lines.get(found))"

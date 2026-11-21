@@ -1,0 +1,14 @@
+id = "ai-router-followup-current-prompt"
+kind = "fix"
+repo = "Ai-router"
+base = "3dc25d95a94ca1d1c8eb8ec086a251cb9e6a1d97"
+instruction = "When the chat history already ends with the current prompt (as some clients send it), a follow-up like 'Where was he born?' is joined to itself instead of to the previous question."
+files = ["src/main/java/com/lantz/airouter/classifier/FollowUp.java"]
+grade = "./gradlew test --tests 'com.lantz.airouter.classifier.FollowUpTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+notes = "dropped the skip-the-current-prompt check in previousQuestionIndex"
+
+[[plant]]
+file = "src/main/java/com/lantz/airouter/classifier/FollowUp.java"
+find = "if (text != null && !text.isEmpty() && !text.equals(prompt.strip())) found = i;"
+replace = "if (text != null && !text.isEmpty()) found = i;"

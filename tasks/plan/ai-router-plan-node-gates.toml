@@ -1,0 +1,9 @@
+id = "ai-router-plan-node-gates"
+kind = "plan"
+repo = "Ai-router"
+base = "3dc25d95a94ca1d1c8eb8ec086a251cb9e6a1d97"
+instruction = "Nothing limits how many requests reach each Ollama node or model at once: the router calls Ollama from several places and git-agent calls the nodes directly, so an interactive chat can wait behind a long coder or critic call with no order and no visibility. Plan per-node, per-model queues with concurrency limits."
+files = ["CLAUDE.md"]
+grade = "judge"
+# Step 3: the judge scores the plan 0-1 against this rubric (what was actually done).
+rubric = ["Measure what each node can actually run at once (Ollama's parallel setting, memory) before choosing limits", "A gate per node and model in the router that every Ollama call goes through, including the LangChain4j models (an HTTP client wrapper)", "Priorities so interactive requests go ahead of background ones, with a wait limit and protection against starvation", "A pass-through endpoint so other clients (git-agent) can queue in the same line", "Visibility: metrics and the dashboard show in-flight and waiting requests per node", "Risks named: one node's limits wrong for its runner, deadlocks or leaked slots on streams, model reloads from mismatched num_ctx"]

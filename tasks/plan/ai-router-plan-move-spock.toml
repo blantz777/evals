@@ -1,0 +1,9 @@
+id = "ai-router-plan-move-spock"
+kind = "plan"
+repo = "Ai-router"
+base = "96be4e126c14570352613fb308d534b04c4d6709"
+instruction = "The router serves two web apps from itself: the Spock chat app (src/main/frontend/spock and its saved-conversation API) and the Recipe Helper (src/main/frontend/mealie and its Mealie integration). Plan moving both out of the router into services of their own."
+files = ["CLAUDE.md"]
+grade = "judge"
+# Step 3: the judge scores the plan 0-1 against this rubric (what was actually done).
+rubric = ["Each app becomes its own Spring Boot service with its own repo, port, launchd daemon and deploy script", "The apps talk to the router over its OpenAI-compatible API, not internal calls", "The router keeps redirects (/chat, /mealie) and CORS for the new origins", "Conversation storage and the Mealie code move with their app; the router loses them", "Order: stand up the new services first, switch clients over, then remove the code from the router", "Risks named: breaking existing clients and bookmarks, config the apps shared with the router, deploy and restart order"]

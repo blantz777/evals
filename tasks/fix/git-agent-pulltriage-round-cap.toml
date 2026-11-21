@@ -1,0 +1,14 @@
+id = "git-agent-pulltriage-round-cap"
+kind = "fix"
+repo = "git-agent"
+base = "19ecd53084daba7441229ab23f8deecfa9a792af"
+instruction = "git-agent runs one more revision round on a pull request than the configured maximum before it posts the round-limit notice."
+files = ["src/main/java/com/lantz/gitagent/pulls/PullTriage.java"]
+grade = "./gradlew test --tests 'com.lantz.gitagent.pulls.PullTriageTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+notes = "off-by-one: >= became > in withinRounds"
+
+[[plant]]
+file = "src/main/java/com/lantz/gitagent/pulls/PullTriage.java"
+find = "rounds >= maxRounds"
+replace = "rounds > maxRounds"

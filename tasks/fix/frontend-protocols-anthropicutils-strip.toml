@@ -1,0 +1,14 @@
+id = "frontend-protocols-anthropicutils-strip"
+kind = "fix"
+repo = "frontend-protocols"
+base = "9a7eea1675a3e1b04d8e5b5165103249f3758df6"
+instruction = "stripSystemReminders leaves leading and trailing whitespace in the cleaned prompt: '  hello world  ' keeps its outer spaces and a blank prompt doesn't come back empty."
+files = ["src/main/java/com/lantz/protocol/anthropic/AnthropicUtils.java"]
+grade = "./gradlew test --tests 'com.lantz.protocol.anthropic.AnthropicUtilsTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+notes = "dropped the final strip()"
+
+[[plant]]
+file = "src/main/java/com/lantz/protocol/anthropic/AnthropicUtils.java"
+find = "return cleaned.replaceAll(\"[ \\\\t]+\", \" \").strip();"
+replace = "return cleaned.replaceAll(\"[ \\\\t]+\", \" \");"

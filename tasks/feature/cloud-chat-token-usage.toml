@@ -1,0 +1,12 @@
+id = "cloud-chat-token-usage"
+kind = "feature"
+repo = "cloud-chat"
+base = "c2e5ec7734e0501053a36f9777a7b4f0b0082962"
+fix = "2ef9ee5075e546202d6860a08ec66b0868573779"
+instruction = """Report token usage from the cloud providers. CloudChatResponse gets two more components, Integer inputTokens and Integer outputTokens (null when the provider reported none), keeping the two-argument constructor. The OpenAI-compatible provider reads usage.prompt_tokens and usage.completion_tokens. The Anthropic provider reads usage.output_tokens, and for input adds up usage.input_tokens, cache_creation_input_tokens and cache_read_input_tokens (whichever are present)."""
+files = ["src/main/java/com/lantz/cloudchat/AnthropicMessagesChatProvider.java", "src/main/java/com/lantz/cloudchat/CloudChatResponse.java", "src/main/java/com/lantz/cloudchat/OpenAiCompatibleChatProvider.java"]
+hidden_tests = ["src/test/java/com/lantz/cloudchat/AnthropicMessagesChatProviderTest.java", "src/test/java/com/lantz/cloudchat/OpenAiCompatibleChatProviderTest.java"]
+grade = "./gradlew test --tests 'com.lantz.cloudchat.AnthropicMessagesChatProviderTest' --tests 'com.lantz.cloudchat.OpenAiCompatibleChatProviderTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+java = "25"
+notes = "2026-11-10: Report token usage in CloudChatResponse"

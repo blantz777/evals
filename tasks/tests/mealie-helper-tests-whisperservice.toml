@@ -1,0 +1,12 @@
+id = "mealie-helper-tests-whisperservice"
+kind = "tests"
+repo = "mealie-helper"
+base = "461ad348f48ca892f0903c0321348364079d120c"
+instruction = "Write JUnit 5 tests for WhisperService, in src/test/java/com/lantz/mealiehelper/WhisperServiceTest.java: cover each public method and its branches, using the libraries the module already tests with. The tests must pass."
+files = ["src/test/java/com/lantz/mealiehelper/WhisperServiceTest.java", "src/main/java/com/lantz/mealiehelper/WhisperService.java"]
+grade = "./gradlew test --tests 'com.lantz.mealiehelper.WhisperServiceTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+# Step 3: the existing test file is removed before the model sees the repo; the score is the line coverage of the class its tests reach (JaCoCo), passing at min_coverage.
+remove = ["src/test/java/com/lantz/mealiehelper/WhisperServiceTest.java"]
+subject = "src/main/java/com/lantz/mealiehelper/WhisperService.java"
+min_coverage = 0.8

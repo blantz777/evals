@@ -1,0 +1,14 @@
+id = "frontend-protocols-sessionid-gemini-blank"
+kind = "fix"
+repo = "frontend-protocols"
+base = "9a7eea1675a3e1b04d8e5b5165103249f3758df6"
+instruction = "When a Gemini client sends a blank X-Session-Id header, extractGemini returns the blank value as the session id instead of falling back to the per-client 'gemini:<ip>' session."
+files = ["src/main/java/com/lantz/protocol/utils/SessionIdExtractor.java"]
+grade = "./gradlew test --tests 'com.lantz.protocol.utils.SessionIdExtractorTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+notes = "dropped the blank check on the Gemini session header"
+
+[[plant]]
+file = "src/main/java/com/lantz/protocol/utils/SessionIdExtractor.java"
+find = "if (xSession != null && !xSession.isBlank()) return xSession;"
+replace = "if (xSession != null) return xSession;"

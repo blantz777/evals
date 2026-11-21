@@ -1,0 +1,16 @@
+id = "review-ingest-watcher-changedetector-collection"
+kind = "review"
+repo = "ingest-watcher"
+base = "6c6cc17e1ed7a4a4d1b0fbfb6256374e7f2139bb"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/ingest/hash/ChangeDetector.java"]
+grade = "judge"
+notes = "check compares the sidecar to the bare hash, not the collection-prefixed one"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "With qdrant.collection set, a file that was ingested and committed is reported as changed on every scan, so it's re-ingested over and over."
+bug_find = ".equals(current)"
+
+[[plant]]
+file = "src/main/java/com/lantz/ingest/hash/ChangeDetector.java"
+find = ".equals(recorded(current))"
+replace = ".equals(current)"

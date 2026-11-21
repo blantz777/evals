@@ -1,0 +1,14 @@
+id = "mealie-helper-friendlyerrors-multiline-4xx"
+kind = "fix"
+repo = "mealie-helper"
+base = "461ad348f48ca892f0903c0321348364079d120c"
+instruction = "When Mealie rejects a recipe with a 4xx whose error body spans several lines (e.g. pretty-printed JSON detail), the user is told the cookbook is unreachable instead of getting the normal content-error message."
+files = ["src/main/java/com/lantz/mealiehelper/FriendlyErrors.java"]
+grade = "./gradlew test --tests 'com.lantz.mealiehelper.FriendlyErrorsTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+notes = "dropped (?s) from the Mealie 4xx regex"
+
+[[plant]]
+file = "src/main/java/com/lantz/mealiehelper/FriendlyErrors.java"
+find = "\"(?s)mealie "
+replace = "\"mealie "

@@ -1,0 +1,12 @@
+id = "frontend-protocols-tests-earlystart"
+kind = "tests"
+repo = "frontend-protocols"
+base = "9a7eea1675a3e1b04d8e5b5165103249f3758df6"
+instruction = "Write JUnit 5 tests for EarlyStart, in src/test/java/com/lantz/protocol/stream/EarlyStartTest.java: cover each public method and its branches, using the libraries the module already tests with. The tests must pass."
+files = ["src/test/java/com/lantz/protocol/stream/EarlyStartTest.java", "src/main/java/com/lantz/protocol/stream/EarlyStart.java"]
+grade = "./gradlew test --tests 'com.lantz.protocol.stream.EarlyStartTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+# Step 3: the existing test file is removed before the model sees the repo; the score is the line coverage of the class its tests reach (JaCoCo), passing at min_coverage.
+remove = ["src/test/java/com/lantz/protocol/stream/EarlyStartTest.java"]
+subject = "src/main/java/com/lantz/protocol/stream/EarlyStart.java"
+min_coverage = 0.8

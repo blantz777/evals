@@ -1,0 +1,14 @@
+id = "git-agent-javasource-escaped-quote"
+kind = "fix"
+repo = "git-agent"
+base = "19ecd53084daba7441229ab23f8deecfa9a792af"
+instruction = "JavaSource.stripComments mishandles string and char literals that contain an escaped quote (like '\\'' or \"a\\\"\"): the literal ends too early, so comments after it are kept or code is treated as a literal, and sameCode gives wrong answers."
+files = ["src/main/java/com/lantz/gitagent/util/JavaSource.java"]
+grade = "./gradlew test --tests 'com.lantz.gitagent.util.JavaSourceTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+notes = "escape in a literal skips one char instead of two"
+
+[[plant]]
+file = "src/main/java/com/lantz/gitagent/util/JavaSource.java"
+find = "i += 2;"
+replace = "i++;"
