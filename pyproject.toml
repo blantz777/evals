@@ -1,0 +1,6 @@
+# The runner itself is standard-library Python (3.11+, for tomllib). The tests need pytest and
+# pytest-cov (requirements-dev.txt), in .venv: .venv/bin/python -m pytest
+# Same gate as the Java repos and reranker: 95% line + branch coverage.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=evals --cov-branch --cov-report=term-missing --cov-fail-under=95"

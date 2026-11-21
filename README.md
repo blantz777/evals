@@ -1,0 +1,51 @@
+# evals: the cluster's coding eval suite
+
+Enhancement #8 (cluster-build#2; plan: `cluster-build/docs/Coding_Eval_Plan.md`). A fixed set of
+coding tasks from these repos' own history, run against each role's model (coder, critic,
+planner) and scored automatically, so a model swap, a `num_ctx` or prompt change, or a git-agent
+change shows up as numbers.
+
+```bash
+./run.py --list                       # the roles (model, context, endpoint) and the tasks
+./run.py                              # every task, results in ~/ai-env/evals/results/<run>/
+./run.py --kind fix --task <id>       # some of them
+./run.py --role coder --model qwen3.9:32b   # a candidate model for one role
+.venv/bin/python -m pytest            # the runner's own tests (95% line + branch gate)
+```
+
+## How a task runs
+
+1. A scratch clone of the repo at the task's base commit, from git-agent's bare caches
+   (`~/ai-env/git-agent-workspace/repos`), under `~/ai-env/evals/work/`; a build it includes from a
+   sibling folder (`includeBuild '../build-logic'`) is cloned beside it.
+2. The prompt: the instruction and the files it may change (`evals/answer.py`, versioned by
+   `PROMPT_VERSION`; scores from two versions aren't compared).
+3. One model call through the router's pass-through for the role's node
+   (`cluster.ollama.<node>.gateway-url`, `X-Cluster-Priority: background`), with the role's model
+   and `num_ctx` from `~/ai-env/cluster/cluster.properties` (or `$CLUSTER_CONFIG`), `temperature`
+   0 and seed 42. `roles.toml` maps each role to its node and keys.
+4. The answer's files written back, cleaned like git-agent cleans a coder's answer.
+5. The fix commit's tests (`hidden_tests`) checked out on top, so the model never sees them; then
+   the task's `grade` command, which passes on exit 0.
+6. One JSON line per task in `results.jsonl` (score, pass, seconds, tokens, the grader's last
+   lines, any error), the answer in `answers/<task>.txt`, and `summary.json` per role.
+
+## Tasks
+
+`tasks/<kind>/<id>.toml`, kinds `fix`, `feature`, `tests`, `review`, `plan`:
+
+```toml
+id = "ai-router-session-id-null"
+kind = "fix"
+repo = "Ai-router"                 # git-agent's name; its bare cache must exist
+base = "<commit before the fix>"
+fix = "<the fix commit>"
+instruction = "SessionIdExtractor throws when …; make it fall back to …"
+files = ["src/main/java/…/SessionIdExtractor.java"]
+hidden_tests = ["src/test/java/…/SessionIdExtractorTest.java"]
+grade = "./gradlew test --tests 'com.lantz.airouter…SessionIdExtractorTest' -q"
+timeout = 900
+```
+
+Only `fix` and `feature` are graded so far; `tests`, `review` (with the judge) and `plan` come with
+step 3 of the plan.

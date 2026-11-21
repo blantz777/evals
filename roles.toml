@@ -1,0 +1,29 @@
+# The roles a task can name, as git-agent and the router run them: the node (cluster.ollama.<node>)
+# and the cluster.model.* / cluster.num-ctx.* key. Calls go through the router's pass-through for
+# the node (cluster.ollama.<node>.gateway-url) at background priority. think and num_predict match
+# git-agent's settings for that role (OllamaConfig), so the eval measures what its tools get.
+
+[coder]
+node = "ultra64"
+model = "code"
+think = false
+num_predict = 12000
+
+[critic]
+node = "m2max"
+model = "critic"
+think = false
+num_predict = 4096
+
+[planner]
+node = "ultra64"
+model = "plan"
+think = true
+num_predict = 8192
+
+# Grades review and plan tasks against their rubric (step 3).
+[judge]
+node = "ultra128"
+model = "brainiac"
+think = true
+num_predict = 4096

@@ -1,0 +1,67 @@
+"""run.py's command line: which tasks, which roles or candidate model, where results go."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from datetime import datetime
+from pathlib import Path
+
+from . import config, model, runner, tasks
+
+DEFAULT_RESULTS = Path.home() / "ai-env" / "evals" / "results"
+
+
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    p = argparse.ArgumentParser(
+        prog="run.py", description="Run the coding eval tasks against the cluster's models."
+    )
+    p.add_argument("--tasks", type=Path, default=tasks.TASKS_DIR, help="the tasks folder")
+    p.add_argument("--kind", action="append", choices=tasks.KINDS, help="only these kinds")
+    p.add_argument("--task", action="append", help="only these task ids")
+    p.add_argument("--role", help="only this role's tasks")
+    p.add_argument("--model", help="a candidate model for --role, instead of the role's own")
+    p.add_argument("--out", type=Path, help="results folder (default ~/ai-env/evals/results/<run>)")
+    p.add_argument("--cache", type=Path, default=runner.DEFAULT_CACHE, help="bare repo caches")
+    p.add_argument("--work", type=Path, default=runner.DEFAULT_WORK, help="scratch clones")
+    p.add_argument("--keep", action="store_true", help="keep each task's scratch clone")
+    p.add_argument("--list", action="store_true", help="list the tasks and roles, run nothing")
+    args = p.parse_args(argv)
+    if args.model and not args.role:
+        p.error("--model needs --role: a candidate is compared within one role")
+    return args
+
+
+def main(argv: list[str] | None = None, ask: runner.Ask | None = None) -> int:
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    chosen = tasks.load(args.tasks, tuple(args.kind or tasks.KINDS))
+    if args.task:
+        chosen = [t for t in chosen if t.id in args.task]
+    if args.role:
+        chosen = [t for t in chosen if t.model_role == args.role]
+    roles = config.roles(config.read_properties(config.properties_path()))
+    if args.list:
+        for name, role in roles.items():
+            print(f"role {name}: {role.model} (num_ctx {role.num_ctx}) via {role.url}")
+        for t in chosen:
+            print(f"{t.id}  {t.kind}  {t.repo}@{t.base[:7]}  {t.model_role}")
+        return 0
+    if not chosen:
+        print("No tasks match.", file=sys.stderr)
+        return 2
+    run_id = datetime.now().strftime("%Y%m%d-%H%M%S") + (f"-{args.model}" if args.model else "")
+    out = args.out or DEFAULT_RESULTS / run_id
+    results = runner.run(
+        chosen,
+        roles,
+        ask or (lambda role, prompt, m: model.chat(role, prompt, model=m)),
+        run_id,
+        out,
+        cache=args.cache,
+        work=args.work,
+        model=args.model,
+        keep=args.keep,
+    )
+    passed = sum(r.passed for r in results)
+    print(f"{passed}/{len(results)} passed; results in {out}")
+    return 0

@@ -1,0 +1,17 @@
+# evals
+
+The coding eval suite: README.md says what it does and how to run it; the plan and its steps are
+`../cluster-build/docs/Coding_Eval_Plan.md` (cluster-build#2).
+
+- Standard-library Python 3.11+ (`tomllib`); the tests need `.venv` (`pytest`, `pytest-cov`:
+  `python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`). Check:
+  `.venv/bin/python -m pytest` or `cd ../cluster-build && ./check-all.sh evals`; 95% line + branch
+  coverage, like every repo. CI shares this `.venv` (`ops/ci/ci-check.sh`).
+- `evals/`: `config.py` (cluster.properties + roles.toml), `tasks.py` (task files), `model.py` (one
+  Ollama call through the router's node gate, background priority), `answer.py` (prompt, answer →
+  files), `runner.py` (workspace, apply, hidden tests, grade, results), `cli.py` (`run.py`).
+- Tests build throwaway git repos with a real bug and fix commit and answer with a stub model; no
+  test calls a real model or Gradle.
+- A change to the prompt bumps `answer.PROMPT_VERSION`.
+- Commit or push only when the user asks; results and scratch clones live under `~/ai-env/evals/`,
+  never in the repo.
