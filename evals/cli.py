@@ -26,6 +26,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     p.add_argument("--work", type=Path, default=runner.DEFAULT_WORK, help="scratch clones")
     p.add_argument("--keep", action="store_true", help="keep each task's scratch clone")
     p.add_argument("--list", action="store_true", help="list the tasks and roles, run nothing")
+    p.add_argument(
+        "--verify",
+        action="store_true",
+        help="check each fix/feature task fails without its fix and passes with it; no model",
+    )
     args = p.parse_args(argv)
     if args.model and not args.role:
         p.error("--model needs --role: a candidate is compared within one role")
@@ -39,6 +44,15 @@ def main(argv: list[str] | None = None, ask: runner.Ask | None = None) -> int:
         chosen = [t for t in chosen if t.id in args.task]
     if args.role:
         chosen = [t for t in chosen if t.model_role == args.role]
+    if args.verify:
+        bad = 0
+        for t in chosen:
+            if t.kind not in ("fix", "feature"):
+                continue
+            ok, why = runner.verify(t, args.cache, args.work)
+            bad += not ok
+            print(f"{'ok  ' if ok else 'BAD '} {t.id}: {why}")
+        return 1 if bad else 0
     roles = config.roles(config.read_properties(config.properties_path()))
     if args.list:
         for name, role in roles.items():

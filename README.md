@@ -43,8 +43,22 @@ fix = "<the fix commit>"
 instruction = "SessionIdExtractor throws when …; make it fall back to …"
 files = ["src/main/java/…/SessionIdExtractor.java"]
 hidden_tests = ["src/test/java/…/SessionIdExtractorTest.java"]
-grade = "./gradlew test --tests 'com.lantz.airouter…SessionIdExtractorTest' -q"
+grade = "./gradlew test --tests '…SessionIdExtractorTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
 timeout = 900
+java = "21"                        # optional: the JDK the grade runs on, for an older commit
+```
+
+A Java task's grade skips Spotless and the coverage gate: an older commit's google-java-format
+doesn't run on today's JDK, and the gate isn't what's graded. `java` picks an installed SDKMAN JDK
+(`~/.sdkman/candidates/java/<version>*`), so a commit from before Java 27 builds on the JDK it was
+written for (Lombok 1.18.34, in June's builds, needs 21).
+
+## Finding and checking tasks
+
+```bash
+python3 -m evals.candidates > candidates.tsv   # commits with 1-3 source files and their tests
+./run.py --tasks <dir> --verify                # each fix/feature task: fails without its fix,
+                                               # passes with it (no model)
 ```
 
 Only `fix` and `feature` are graded so far; `tests`, `review` (with the judge) and `plan` come with

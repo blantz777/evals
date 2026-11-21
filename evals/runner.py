@@ -4,6 +4,7 @@ tests added, the grade command run, one result recorded per task."""
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -69,11 +70,29 @@ def workspace(task: Task, cache: Path, root: Path) -> Path:
     return tree
 
 
+JDKS = Path.home() / ".sdkman" / "candidates" / "java"
+
+
+def java_home(version: str, jdks: Path | None = None) -> Path:
+    """The installed JDK for a version ("21" → 21.0.8-amzn); raises if none is installed."""
+    jdks = jdks or JDKS
+    found = sorted(p for p in jdks.glob(f"{version}*") if (p / "bin" / "java").exists())
+    if not found:
+        raise RuntimeError(f"no JDK {version} in {jdks}")
+    return found[-1]
+
+
 def grade(task: Task, tree: Path) -> tuple[bool, str]:
-    """Runs the task's grade command; passes on exit 0. Returns the end of its output."""
+    """Runs the task's grade command, on its JDK when it names one; passes on exit 0. Returns the
+    end of its output."""
+    env = None
+    if task.java:
+        home = java_home(task.java)
+        env = {**os.environ, "JAVA_HOME": str(home), "PATH": f"{home}/bin:{os.environ['PATH']}"}
     try:
         done = subprocess.run(
-            task.grade, shell=True, cwd=tree, capture_output=True, text=True, timeout=task.timeout
+            task.grade, shell=True, cwd=tree, capture_output=True, text=True, timeout=task.timeout,
+            env=env,
         )
     except subprocess.TimeoutExpired:
         return False, f"timed out after {task.timeout}s"
@@ -123,6 +142,28 @@ def run_task(
             shutil.rmtree(root, ignore_errors=True)
     result.seconds = round(time.monotonic() - start, 1)
     return result
+
+
+def verify(task: Task, cache: Path = DEFAULT_CACHE, work: Path = DEFAULT_WORK) -> tuple[bool, str]:
+    """Whether a fix or feature task is sound: with the hidden tests added, its grade fails at the
+    base commit and passes at the fix commit (the files the model may change taken from the fix).
+    Returns the verdict and why."""
+    root = work / "verify" / task.id
+    try:
+        tree = workspace(task, cache, root)
+        git(tree, "checkout", "-q", task.fix, "--", *task.hidden_tests)
+        before, before_out = grade(task, tree)
+        git(tree, "checkout", "-q", task.fix, "--", *task.files)
+        after, after_out = grade(task, tree)
+    except RuntimeError as e:
+        return False, str(e)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    if before:
+        return False, "the grade passes without the fix"
+    if not after:
+        return False, "the grade fails with the fix:\n" + after_out
+    return True, "fails without the fix, passes with it"
 
 
 def run(

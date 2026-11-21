@@ -31,6 +31,7 @@ class Task:
     fix: str = ""
     hidden_tests: tuple[str, ...] = ()
     timeout: int = 900
+    java: str = ""  # the JDK the grade runs on ("21", "25"), for commits older than today's JDK
     role: str = ""
     notes: str = ""
     extra: dict = field(default_factory=dict, compare=False)

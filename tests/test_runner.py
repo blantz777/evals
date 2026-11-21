@@ -88,3 +88,37 @@ def test_a_run_records_each_task_and_a_summary(cache, role, tmp_path):
     assert summary["roles"]["critic"]["score"] == 0.0
     assert list(summary["errors"]) == ["calc-later"]
     assert runner.summary([]) == {"run": "", "roles": {}, "errors": {}}
+
+
+def test_verify_wants_a_fail_without_the_fix_and_a_pass_with_it(cache, tmp_path):
+    good = tasks.parse(task_toml(cache))
+    always = tasks.parse(task_toml(cache, id="always", grade="true"))
+    never = tasks.parse(task_toml(cache, id="never", grade="false"))
+    gone = tasks.parse(task_toml(cache, id="gone", base="0" * 40))
+    opts = {"cache": cache["dir"], "work": tmp_path / "work"}
+
+    assert runner.verify(good, **opts) == (True, "fails without the fix, passes with it")
+    assert runner.verify(always, **opts) == (False, "the grade passes without the fix")
+    assert runner.verify(never, **opts)[1].startswith("the grade fails with the fix")
+    assert runner.verify(gone, **opts)[1].startswith("git checkout")
+    assert not (tmp_path / "work" / "verify" / "calc-add").exists()
+
+
+def test_a_task_grades_on_the_jdk_it_names(cache, tmp_path, monkeypatch):
+    jdks = tmp_path / "jdks"
+    for name in ("21.0.3-x", "21.0.8-amzn", "25-amzn"):
+        (jdks / name / "bin").mkdir(parents=True)
+        (jdks / name / "bin" / "java").write_text("")
+    (jdks / "17-nojava").mkdir()
+    monkeypatch.setattr(runner, "JDKS", jdks)
+    assert runner.java_home("21", jdks) == jdks / "21.0.8-amzn"
+    try:
+        runner.java_home("17", jdks)
+    except RuntimeError as e:
+        assert "no JDK 17" in str(e)
+    else:
+        raise AssertionError("expected no JDK 17")
+    task = tasks.parse(task_toml(cache, java="25", grade="test $JAVA_HOME = " + str(jdks / "25-amzn")))
+    tree = runner.workspace(task, cache["dir"], tmp_path / "w")
+    ok, out = runner.grade(task, tree)
+    assert ok, out

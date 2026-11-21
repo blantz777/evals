@@ -78,3 +78,19 @@ def test_the_default_model_call_is_the_real_one(setup, monkeypatch):
 def test_main_reads_sys_argv(setup, monkeypatch):
     monkeypatch.setattr("sys.argv", ["run.py", *args(setup, "--list")])
     assert cli.main() == 0
+
+
+def test_verify_checks_the_tasks_without_a_model(setup, capsys):
+    (setup["tasks"] / "plan").mkdir()
+    (setup["tasks"] / "plan" / "p.toml").write_text(
+        (setup["tasks"] / "fix" / "calc-add.toml").read_text()
+        .replace('id = "calc-add"', 'id = "p"').replace('kind = "fix"', 'kind = "plan"')
+    )
+    assert cli.main(args(setup, "--verify", "--task", "calc-add", "--task", "p")) == 0
+    assert "ok   calc-add: fails without the fix" in capsys.readouterr().out
+    (setup["tasks"] / "fix" / "calc-bad.toml").write_text(
+        (setup["tasks"] / "fix" / "calc-add.toml").read_text()
+        .replace('id = "calc-add"', 'id = "calc-bad"').replace("python3 test_calc.py", "true")
+    )
+    assert cli.main(args(setup, "--verify", "--task", "calc-bad")) == 1
+    assert "BAD  calc-bad: the grade passes without the fix" in capsys.readouterr().out
