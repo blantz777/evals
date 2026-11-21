@@ -66,5 +66,14 @@ context): a fix task can instead start at a commit and plant a bug with `[[plant
 `find` occurring once, `replace`); the model sees the bugged file and the repo's own tests grade it.
 `--verify` checks the tests fail with the bug and pass without it.
 
-Only `fix` and `feature` are graded so far; `tests`, `review` (with the judge) and `plan` come with
-step 3 of the plan.
+## Grading
+
+| Kind | The model gets | Scored |
+|---|---|---|
+| `fix`, `feature` | the instruction and the files it may change | 1 if the grade command passes (hidden tests from the fix commit, or the repo's own tests for a planted bug), else 0 |
+| `tests` | the class (`subject`) and an empty test file; the class's own tests are removed (`remove`) | 0 unless its tests pass; then the line coverage JaCoCo reports for the class, as a share of `min_coverage` (0.8), capped at 1; passes at the minimum |
+| `review` (critic) | the bugged file with line numbers | found when it cites the planted line (± 3) or quotes the planted code, or the judge says it described `expected`; 1 if found, minus 0.25 per clearly false claim (judge) |
+| `plan` (planner) | the instruction and the repo's notes (`files`, 40,000 characters at most) | the judge's share of the `rubric` covered; passes at 0.6 |
+
+The judge is the `judge` role (gpt-oss on defiant), asked for JSON; it always runs its own model,
+even in a candidate run. A change to the judge, like a change to a model, needs a new baseline.

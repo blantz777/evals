@@ -45,16 +45,13 @@ def test_a_wrong_answer_fails_and_keep_leaves_the_clone(cache, role, tmp_path):
     assert (tmp_path / "work" / "r2" / "calc-add" / "build-logic" / "README").exists()
 
 
-def test_errors_and_unsupported_kinds_are_the_tasks_result(cache, role, tmp_path):
+def test_errors_are_the_tasks_result(cache, role, tmp_path):
     bad = tasks.parse(task_toml(cache, base="0" * 40))
-    later = tasks.parse(task_toml(cache, kind="tests"))
     opts = {"cache": cache["dir"], "work": tmp_path / "work"}
 
     failed = runner.run_task(bad, role, stub(""), "r3", tmp_path / "out", **opts)
-    unsupported = runner.run_task(later, role, stub(""), "r3", tmp_path / "out", **opts)
 
     assert failed.error.startswith("RuntimeError: git checkout") and not failed.passed
-    assert unsupported.error.startswith("NotImplementedError: tests tasks")
 
 
 def test_a_grade_that_runs_too_long_fails(cache, role, tmp_path):
@@ -69,12 +66,12 @@ def test_a_grade_that_runs_too_long_fails(cache, role, tmp_path):
 
 def test_a_run_records_each_task_and_a_summary(cache, role, tmp_path):
     good = tasks.parse(task_toml(cache))
-    bad = tasks.parse(task_toml(cache, id="calc-later", kind="review", role=""))
-    critic = runner.Role("critic", "critic:35b", 32768, "u", False, 4096)
+    bad = tasks.parse(task_toml(cache, id="calc-later", kind="plan", role=""))
+    critic = runner.Role("planner", "plan:35b", 32768, "u", False, 4096)
     out = tmp_path / "out"
 
     results = runner.run(
-        [good, bad], {"coder": role, "critic": critic}, stub(answer_for("calc.py", FIXED)),
+        [good, bad], {"coder": role, "planner": critic}, stub(answer_for("calc.py", FIXED)),
         "r5", out, cache=cache["dir"], work=tmp_path / "work",
     )
 
@@ -85,7 +82,7 @@ def test_a_run_records_each_task_and_a_summary(cache, role, tmp_path):
     summary = json.loads((out / "summary.json").read_text())
     assert summary["run"] == "r5"
     assert summary["roles"]["coder"] == {"model": "coder:27b", "tasks": 1, "passed": 1, "score": 1.0}
-    assert summary["roles"]["critic"]["score"] == 0.0
+    assert summary["roles"]["planner"]["score"] == 0.0
     assert list(summary["errors"]) == ["calc-later"]
     assert runner.summary([]) == {"run": "", "roles": {}, "errors": {}}
 

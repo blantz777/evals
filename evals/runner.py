@@ -13,7 +13,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from . import answer
+from . import answer, grading
 from .config import Role
 from .model import Reply
 from .tasks import Task
@@ -122,33 +122,24 @@ def run_task(
     work: Path = DEFAULT_WORK,
     model: str | None = None,
     keep: bool = False,
+    judge: Role | None = None,
 ) -> Result:
-    """One task end to end. A failure anywhere is recorded as the result's error, scored 0."""
+    """One task end to end. A failure anywhere is recorded as the result's error, scored 0. The
+    judge (review and plan tasks) always runs its own model, never a candidate."""
     start = time.monotonic()
     result = Result(run_id, task.id, task.kind, role.name, model or role.model, 0.0, False, 0.0)
     root = work / run_id / task.id
     try:
-        if task.kind not in ("fix", "feature"):
-            raise NotImplementedError(f"{task.kind} tasks are graded from step 3 of the plan")
         tree = workspace(task, cache, root)
         plant(task, tree)
-        current = {p: (tree / p).read_text() if (tree / p).exists() else "" for p in task.files}
-        reply = ask(role, answer.coding_prompt(task.instruction, current, task.notes), model)
-        result.model_seconds = reply.seconds
-        result.prompt_tokens = reply.prompt_tokens
-        result.output_tokens = reply.output_tokens
-        (out / "answers").mkdir(parents=True, exist_ok=True)
-        (out / "answers" / f"{task.id}.txt").write_text(reply.text)
-        changed = answer.files_from(reply.text, task.files)
-        for path, text in changed.items():
-            (tree / path).parent.mkdir(parents=True, exist_ok=True)
-            (tree / path).write_text(text)
-        result.files_changed = len(changed)
-        if task.fix and task.hidden_tests:
-            # The fix commit's tests, after the model's change: it never sees them.
-            git(tree, "checkout", "-q", task.fix, "--", *task.hidden_tests)
-        result.passed, result.grader = grade(task, tree)
-        result.score = 1.0 if result.passed else 0.0
+        for path in task.extra.get("remove", []):
+            (tree / path).unlink(missing_ok=True)
+        if task.kind == "review":
+            _review(task, role, ask, model, judge, tree, out, result)
+        elif task.kind == "plan":
+            _plan(task, role, ask, model, judge, tree, out, result)
+        else:
+            _code(task, role, ask, model, tree, out, result)
     except Exception as e:  # noqa: BLE001 - every failure is the task's result, never the run's
         result.error = f"{type(e).__name__}: {e}"
     finally:
@@ -156,6 +147,84 @@ def run_task(
             shutil.rmtree(root, ignore_errors=True)
     result.seconds = round(time.monotonic() - start, 1)
     return result
+
+
+def _asked(task: Task, reply: Reply, out: Path, result: Result) -> None:
+    result.model_seconds = reply.seconds
+    result.prompt_tokens = reply.prompt_tokens
+    result.output_tokens = reply.output_tokens
+    (out / "answers").mkdir(parents=True, exist_ok=True)
+    (out / "answers" / f"{task.id}.txt").write_text(reply.text)
+
+
+def _code(task, role, ask, model, tree: Path, out: Path, result: Result) -> None:
+    """fix, feature and tests: whole files back, then the grade command (and, for tests, the line
+    coverage of the class they test)."""
+    subject = task.extra.get("subject", "")
+    current = {p: (tree / p).read_text() if (tree / p).exists() else "" for p in task.files}
+    reply = ask(role, answer.coding_prompt(task.instruction, current, task.notes), model)
+    _asked(task, reply, out, result)
+    allowed = tuple(p for p in task.files if p != subject)
+    changed = answer.files_from(reply.text, allowed)
+    for path, text in changed.items():
+        (tree / path).parent.mkdir(parents=True, exist_ok=True)
+        (tree / path).write_text(text)
+    result.files_changed = len(changed)
+    if task.fix and task.hidden_tests:
+        # The fix commit's tests, after the model's change: it never sees them.
+        git(tree, "checkout", "-q", task.fix, "--", *task.hidden_tests)
+    passed, result.grader = grade(task, tree)
+    if task.kind == "tests":
+        coverage = grading.line_coverage(tree, subject)
+        minimum = float(task.extra.get("min_coverage", 0.8))
+        result.score, result.passed = grading.tests_score(passed, coverage, minimum)
+        shown = "tests failed" if not passed else "none" if coverage is None else f"{coverage:.0%}"
+        result.grader = f"coverage of {subject}: {shown} (needs {minimum:.0%})\n" + result.grader
+    else:
+        result.passed, result.score = passed, 1.0 if passed else 0.0
+
+
+def _review(task, role, ask, model, judge, tree: Path, out: Path, result: Result) -> None:
+    """review: the critic reviews the bugged file; it found the bug when it cites the planted
+    line (± 3) or quotes the planted code, or the judge says it described it. Clearly false claims
+    (judged) cost a quarter each."""
+    path = task.files[0]
+    text = (tree / path).read_text()
+    reply = ask(role, grading.review_prompt(path, text), model)
+    _asked(task, reply, out, result)
+    line = grading.planted_line(text, task.plant[0].get("replace", "")) if task.plant else 0
+    named = grading.names_bug(reply.text, line, task.extra.get("bug_find", ""))
+    verdict = {}
+    if judge is not None:
+        prompt = grading.review_judge_prompt(task.extra.get("expected", ""), reply.text)
+        verdict = grading.judge_json(ask(judge, prompt, None).text)
+    found = named or bool(verdict.get("found"))
+    false_claims = int(verdict.get("false_claims") or 0)
+    result.score = grading.review_score(found, false_claims)
+    result.passed = found
+    result.grader = (
+        f"planted bug at line {line}; cited or quoted: {named}; judge: "
+        + (json.dumps(verdict) if verdict else "not asked")
+    )
+
+
+def _plan(task, role, ask, model, judge, tree: Path, out: Path, result: Result) -> None:
+    """plan: the planner's plan, scored by the judge as the share of the rubric it covers; it
+    passes at 0.6."""
+    if judge is None:
+        raise RuntimeError("plan tasks need the judge role")
+    context = {p: (tree / p).read_text() for p in task.files if (tree / p).exists()}
+    reply = ask(role, grading.plan_prompt(task.instruction, context), model)
+    _asked(task, reply, out, result)
+    rubric = list(task.extra.get("rubric", []))
+    prompt = grading.plan_judge_prompt(task.instruction, rubric, reply.text)
+    verdict = grading.judge_json(ask(judge, prompt, None).text)
+    result.score = grading.plan_score(verdict.get("met", []), rubric)
+    result.passed = result.score >= PLAN_PASS
+    result.grader = "judge: " + json.dumps(verdict)
+
+
+PLAN_PASS = 0.6
 
 
 def verify(task: Task, cache: Path = DEFAULT_CACHE, work: Path = DEFAULT_WORK) -> tuple[bool, str]:
@@ -198,7 +267,9 @@ def run(
     out.mkdir(parents=True, exist_ok=True)
     results = []
     for task in tasks:
-        result = run_task(task, roles[task.model_role], ask, run_id, out, **options)
+        result = run_task(
+            task, roles[task.model_role], ask, run_id, out, judge=roles.get("judge"), **options
+        )
         results.append(result)
         with (out / "results.jsonl").open("a") as f:
             f.write(json.dumps(asdict(result)) + "\n")
