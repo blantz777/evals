@@ -66,6 +66,22 @@ context): a fix task can instead start at a commit and plant a bug with `[[plant
 `find` occurring once, `replace`); the model sees the bugged file and the repo's own tests grade it.
 `--verify` checks the tests fail with the bug and pass without it.
 
+## The report
+
+Every run into `~/ai-env/evals/results/` rebuilds `~/ai-env/evals/report/index.html`, which the
+router serves at **`/evals/`** (linked from the dashboard). It shows, per role, the latest score
+against the previous run, the last-7-runs average and the baseline; each task's recent results as
+a strip; the slowest tasks; and candidate runs apart. A run is marked **regressed** when a role
+passed more than two tasks fewer than its 7-run average, or a task that passed five runs running
+now fails; each run's verdict is also a line in `~/ai-env/evals/results.log`.
+
+```bash
+python3 -m evals.report                      # rebuild it
+python3 -m evals.report --baseline <run id>  # mark a run as its roles' baseline (before a model swap)
+```
+
+A run given its own `--out` folder name is a trial and stays out of the report.
+
 ## Grading
 
 | Kind | The model gets | Scored |

@@ -7,9 +7,9 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from . import config, model, runner, tasks
+from . import config, model, report, runner, tasks
 
-DEFAULT_RESULTS = Path.home() / "ai-env" / "evals" / "results"
+DEFAULT_RESULTS = report.RESULTS
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -78,4 +78,9 @@ def main(argv: list[str] | None = None, ask: runner.Ask | None = None) -> int:
     )
     passed = sum(r.passed for r in results)
     print(f"{passed}/{len(results)} passed; results in {out}")
+    if out.parent == DEFAULT_RESULTS:
+        home = DEFAULT_RESULTS.parent
+        drops = report.write(DEFAULT_RESULTS, home / "report", home / "results.log")
+        print(f"Report: {home / 'report' / 'index.html'}"
+              + ("; regressed: " + "; ".join(drops) if drops else ""))
     return 0

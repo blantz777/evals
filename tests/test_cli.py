@@ -56,6 +56,9 @@ def test_a_candidate_model_for_one_role(setup, monkeypatch, capsys):
     assert {m for _, m, _ in seen} == {"cand:7b"}
     runs = list((setup["tmp"] / "results").iterdir())
     assert len(runs) == 1 and runs[0].name.endswith("-cand:7b")
+    # A run in the results folder rebuilds the report beside it.
+    assert (setup["tmp"] / "report" / "index.html").exists()
+    assert "Report:" in capsys.readouterr().out
 
 
 def test_nothing_to_run_and_bad_arguments(setup, capsys):
