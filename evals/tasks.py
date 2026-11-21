@@ -32,6 +32,9 @@ class Task:
     hidden_tests: tuple[str, ...] = ()
     timeout: int = 900
     java: str = ""  # the JDK the grade runs on ("21", "25"), for commits older than today's JDK
+    # A planted bug: edits made on top of base before the model sees the code, each {file, find,
+    # replace} with find occurring once. The repo's own tests at base then grade the task.
+    plant: tuple[dict, ...] = ()
     role: str = ""
     notes: str = ""
     extra: dict = field(default_factory=dict, compare=False)
@@ -49,8 +52,13 @@ def parse(text: str, source: str = "<task>") -> Task:
         raise ValueError(f"{source}: missing {', '.join(missing)}")
     if data["kind"] not in KINDS:
         raise ValueError(f"{source}: kind must be one of {', '.join(KINDS)}")
-    if data["kind"] in ("fix", "feature") and not (data.get("fix") and data.get("hidden_tests")):
-        raise ValueError(f"{source}: a {data['kind']} task needs fix and hidden_tests")
+    if data["kind"] in ("fix", "feature") and not (
+        (data.get("fix") and data.get("hidden_tests")) or data.get("plant")
+    ):
+        raise ValueError(f"{source}: a {data['kind']} task needs fix and hidden_tests, or plant")
+    for edit in data.get("plant", []):
+        if not (isinstance(edit, dict) and edit.get("file") and edit.get("find")):
+            raise ValueError(f"{source}: each plant needs file and find (and replace)")
     known = {f for f in Task.__dataclass_fields__ if f != "extra"}
     return Task(
         **{k: (tuple(v) if isinstance(v, list) else v) for k, v in data.items() if k in known},

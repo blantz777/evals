@@ -122,3 +122,37 @@ def test_a_task_grades_on_the_jdk_it_names(cache, tmp_path, monkeypatch):
     tree = runner.workspace(task, cache["dir"], tmp_path / "w")
     ok, out = runner.grade(task, tree)
     assert ok, out
+
+
+PLANTED = '''id = "calc-planted"
+kind = "fix"
+repo = "calc"
+base = "{fix}"
+instruction = "add() gives the wrong sum."
+files = ["calc.py"]
+grade = "python3 test_calc.py"
+
+[[plant]]
+file = "calc.py"
+find = "a + b"
+replace = "a * b"
+'''
+
+
+def test_a_planted_bug_is_made_before_the_model_sees_the_code(cache, role, tmp_path):
+    task = tasks.parse(PLANTED.format(fix=cache["fix"]))
+    seen = []
+    opts = {"cache": cache["dir"], "work": tmp_path / "work"}
+
+    fixed = runner.run_task(task, role, stub(answer_for("calc.py", FIXED), seen), "p", tmp_path / "o", **opts)
+    left = runner.run_task(task, role, stub("=== FILE: other.py ===\nx\n=== END ===\n"), "p", tmp_path / "o", **opts)
+
+    assert "return a * b" in seen[0][2]
+    assert fixed.passed and not left.passed
+    assert runner.verify(task, **opts) == (True, "fails without the fix, passes with it")
+
+
+def test_a_plant_that_doesnt_match_once_is_an_error(cache, role, tmp_path):
+    task = tasks.parse(PLANTED.format(fix=cache["fix"]).replace('find = "a + b"', 'find = "zzz"'))
+    result = runner.run_task(task, role, stub(""), "p", tmp_path / "o", cache=cache["dir"], work=tmp_path / "w")
+    assert "plant: 'zzz' occurs 0 times in calc.py" in result.error

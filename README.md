@@ -61,5 +61,10 @@ python3 -m evals.candidates > candidates.tsv   # commits with 1-3 source files a
                                                # passes with it (no model)
 ```
 
+**Planted bugs** (user's choice, 2026-11-21: most real fixes are in files too large for a 32k
+context): a fix task can instead start at a commit and plant a bug with `[[plant]]` tables (`file`,
+`find` occurring once, `replace`); the model sees the bugged file and the repo's own tests grade it.
+`--verify` checks the tests fail with the bug and pass without it.
+
 Only `fix` and `feature` are graded so far; `tests`, `review` (with the judge) and `plan` come with
 step 3 of the plan.

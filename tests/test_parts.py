@@ -73,8 +73,10 @@ def test_tasks_parse_and_check():
         tasks.parse(task_toml(cache, grade=""))
     with pytest.raises(ValueError, match="kind must be"):
         tasks.parse(task_toml(cache, kind="essay"))
-    with pytest.raises(ValueError, match="needs fix and hidden_tests"):
+    with pytest.raises(ValueError, match="needs fix and hidden_tests, or plant"):
         tasks.parse(task_toml(cache, fix=""))
+    with pytest.raises(ValueError, match="each plant needs file and find"):
+        tasks.parse(task_toml(cache) + '[[plant]]\nfile = "calc.py"\n')
 
 
 def test_tasks_load_by_kind_and_refuse_duplicates(tmp_path):

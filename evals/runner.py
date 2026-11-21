@@ -82,6 +82,18 @@ def java_home(version: str, jdks: Path | None = None) -> Path:
     return found[-1]
 
 
+def plant(task: Task, tree: Path) -> None:
+    """Makes the task's planted edits; each find must occur exactly once in its file."""
+    for edit in task.plant:
+        path = tree / edit["file"]
+        text = path.read_text()
+        if text.count(edit["find"]) != 1:
+            raise RuntimeError(
+                f"plant: {edit['find']!r} occurs {text.count(edit['find'])} times in {edit['file']}"
+            )
+        path.write_text(text.replace(edit["find"], edit.get("replace", "")))
+
+
 def grade(task: Task, tree: Path) -> tuple[bool, str]:
     """Runs the task's grade command, on its JDK when it names one; passes on exit 0. Returns the
     end of its output."""
@@ -119,6 +131,7 @@ def run_task(
         if task.kind not in ("fix", "feature"):
             raise NotImplementedError(f"{task.kind} tasks are graded from step 3 of the plan")
         tree = workspace(task, cache, root)
+        plant(task, tree)
         current = {p: (tree / p).read_text() if (tree / p).exists() else "" for p in task.files}
         reply = ask(role, answer.coding_prompt(task.instruction, current, task.notes), model)
         result.model_seconds = reply.seconds
@@ -131,8 +144,9 @@ def run_task(
             (tree / path).parent.mkdir(parents=True, exist_ok=True)
             (tree / path).write_text(text)
         result.files_changed = len(changed)
-        # The hidden tests come from the fix commit, after the model's change: it never sees them.
-        git(tree, "checkout", "-q", task.fix, "--", *task.hidden_tests)
+        if task.fix and task.hidden_tests:
+            # The fix commit's tests, after the model's change: it never sees them.
+            git(tree, "checkout", "-q", task.fix, "--", *task.hidden_tests)
         result.passed, result.grader = grade(task, tree)
         result.score = 1.0 if result.passed else 0.0
     except Exception as e:  # noqa: BLE001 - every failure is the task's result, never the run's
@@ -145,15 +159,21 @@ def run_task(
 
 
 def verify(task: Task, cache: Path = DEFAULT_CACHE, work: Path = DEFAULT_WORK) -> tuple[bool, str]:
-    """Whether a fix or feature task is sound: with the hidden tests added, its grade fails at the
-    base commit and passes at the fix commit (the files the model may change taken from the fix).
-    Returns the verdict and why."""
+    """Whether a fix or feature task is sound: its grade fails on the code the model gets and
+    passes on the right code. Mined: with the hidden tests added, at the base commit, then with the
+    fix commit's files. Planted: with the bug, then at base. Returns the verdict and why."""
     root = work / "verify" / task.id
     try:
         tree = workspace(task, cache, root)
-        git(tree, "checkout", "-q", task.fix, "--", *task.hidden_tests)
+        if task.plant:
+            plant(task, tree)
+        else:
+            git(tree, "checkout", "-q", task.fix, "--", *task.hidden_tests)
         before, before_out = grade(task, tree)
-        git(tree, "checkout", "-q", task.fix, "--", *task.files)
+        if task.plant:
+            git(tree, "checkout", "-q", "--", *{e["file"] for e in task.plant})
+        else:
+            git(tree, "checkout", "-q", task.fix, "--", *task.files)
         after, after_out = grade(task, tree)
     except RuntimeError as e:
         return False, str(e)
