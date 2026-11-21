@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The nightly coding evals (cluster-build#2): a login agent on defiant that runs ops/nightly.sh
+     at 02:00. Install or update: ops/install-nightly.sh. Run now:
+     launchctl kickstart gui/$(id -u)/com.lantz.evals-nightly -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.lantz.evals-nightly</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__HOME__/git/ai/evals/ops/nightly.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>2</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__HOME__/ai-env/evals/launchd.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/ai-env/evals/launchd.log</string>
+  <key>LowPriorityIO</key>
+  <true/>
+</dict>
+</plist>

@@ -66,6 +66,22 @@ context): a fix task can instead start at a commit and plant a bug with `[[plant
 `find` occurring once, `replace`); the model sees the bugged file and the repo's own tests grade it.
 `--verify` checks the tests fail with the bug and pass without it.
 
+## Nightly
+
+A login agent on defiant, `com.lantz.evals-nightly` (`ops/com.lantz.evals-nightly.plist`, installed
+with `ops/install-nightly.sh`), runs `ops/nightly.sh` at 02:00: every task against each role's
+current model, from a clean copy of `ai/evals` at `origin/master` (`~/ai-env/evals/src`, never this
+checkout), then the report is rebuilt. One run at a time (`~/ai-env/evals/nightly.lock`); each
+run's output is `~/ai-env/evals/logs/<time>.log`, kept 60 days.
+
+```bash
+launchctl kickstart gui/$(id -u)/com.lantz.evals-nightly   # a full run now
+ops/nightly.sh --role coder --model qwen3.9:32b             # a candidate, from the clean copy
+```
+
+Not a Forgejo scheduled workflow, as first planned: the runner stops a job after 2 hours and takes
+one job at a time, so a 1½–3 hour run would be cut off and would hold up CI checks meanwhile.
+
 ## The report
 
 Every run into `~/ai-env/evals/results/` rebuilds `~/ai-env/evals/report/index.html`, which the
