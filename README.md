@@ -109,3 +109,38 @@ A run given its own `--out` folder name is a trial and stays out of the report.
 
 The judge is the `judge` role (gpt-oss on defiant), asked for JSON; it always runs its own model,
 even in a candidate run. A change to the judge, like a change to a model, needs a new baseline.
+
+## Retrieval eval (Ai-router#13)
+
+`./retrieval.py` measures the router's retrieval, not a model: recall@1, @5 and @20 and MRR of two
+golden question sets, each asked in the vector order and in the reranker's.
+- `retrieval/documents.tsv` (49 questions): the RAG collection `documents_v2`, through the router's
+  `GET /api/rag/search` (both orders in one call). Stable sources only (the wikis and the
+  documentation mirrors); news items are pruned after 90 days.
+- `retrieval/code.tsv` (17 questions): code search `code_v1`, through `GET /api/code/search` with
+  `rerank=false` and without.
+
+Each question names the document(s) that answer it as paths with fnmatch patterns and `|`
+alternatives (a wiki keeps several copies of a page under hash suffixes). Both endpoints answer
+only on the router's host, so run it on defiant. A run is saved as JSON in
+`~/ai-env/evals/retrieval/` and printed against the one before it, so a change of embedding model,
+chunking, reranker or threshold shows up as numbers.
+
+```bash
+./retrieval.py                 # both sets
+./retrieval.py --set code      # one
+```
+
+Baseline, 2026-11-22 (all-MiniLM-L6-v2, bge-reranker-v2-m3):
+
+| set | order | R@1 | R@5 | R@20 | MRR |
+|---|---|---|---|---|---|
+| documents | vector | 0.48 | 0.76 | 0.86 | 0.60 |
+| documents | reranked | 0.50 | 0.78 | 0.86 | 0.61 |
+| code | vector | 0.41 | 0.88 | 1.00 | 0.59 |
+| code | reranked | 0.29 | 0.88 | 0.94 | 0.51 |
+
+Every expected document was checked to be in Qdrant, so the misses are retrieval's: the large
+pages (Picard, Data, Tony Stark, Peter Parker, the Death Star) lose to small pages that match the
+question's words more closely, and the reranker lowers code search's rank-1 accuracy.
+

@@ -1,0 +1,19 @@
+# Questions about the cluster code (code_v1): id <TAB> question <TAB> the file(s) that answer it
+# (repo/path, fnmatch patterns, alternatives separated by |).
+gate-queues	Where does each node keep its per-model request queue and priorities?	Ai-router/*/gate/NodeGate.java | Ai-router/*/gate/NodeGates.java
+auto-route	How does the router decide which agent answers an auto request?	Ai-router/*/classifier/SemanticRouter.java | Ai-router/*/classifier/PromptClassifier.java | Ai-router/*/service/RouteResolver.java
+fast-stream	Which class streams the live fast answer from Ollama?	Ai-router/*/service/FastStreamService.java
+cloud-budget	Where is the daily cloud spending budget enforced?	Ai-router/*/cloud/CloudGate.java
+rerank-client	How does the router call the reranker's rerank endpoint?	Ai-router/*/rag/TeiScoringModel.java
+conv-summary	Where is the rolling summary of dropped conversation turns written?	Ai-router/*/memory/ConversationSummaries.java
+briefing-email	Where is the morning briefing email rendered?	Ai-router/*/jobs/BriefingRenderer.java | Ai-router/*/jobs/BriefingJob.java
+structured	How does the router enforce a JSON schema on a local model's answer?	Ai-router/*/service/StructuredOutputService.java
+build-verify	How does git-agent check that generated code compiles before committing it?	git-agent/*/tools/BuildVerifier.java
+sandbox-vm	Where does git-agent run builds inside a throwaway virtual machine?	git-agent/*/sandbox/TartSandbox.java
+issue-queue	Where does git-agent claim and run jobs from labelled issues?	git-agent/*/pulls/IssueQueue.java
+app-repair	How does create_app repair a failing build without a model?	git-agent/*/tools/BuildRepairs.java | git-agent/*/tools/AppGenerator.java
+feed-split	How does ingest-watcher turn an RSS feed into one document per item?	ingest-watcher/*/feed/FeedSplitter.java
+session-ids	How are client session ids derived from requests?	frontend-protocols/*/utils/SessionIdExtractor.java
+sse-keepalive	Where does the SSE writer send keepalives during a silent stream?	frontend-protocols/*/stream/EventWriter.java | frontend-protocols/*/anthropic/AnthropicSseWriter.java | frontend-protocols/*/stream/Streams.java
+mcp-http	How does the MCP server library serve tools over HTTP?	mcpserver/*/controller/McpController.java | mcpserver/*/service/McpService.java
+spock-sse	How does Spock read the streamed chat completion?	spock/frontend/src/chatApi.js | spock/frontend/src/App.jsx

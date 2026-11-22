@@ -10,6 +10,10 @@ The coding eval suite: README.md says what it does and how to run it; the plan a
 - `evals/`: `config.py` (cluster.properties + roles.toml), `tasks.py` (task files), `model.py` (one
   Ollama call through the router's node gate, background priority), `answer.py` (prompt, answer →
   files), `runner.py` (workspace, apply, hidden tests, grade, results), `cli.py` (`run.py`).
+- `retrieval.py` / `evals/retrieval.py` (Ai-router#13): recall@k of the router's retrieval on
+  `retrieval/documents.tsv` and `retrieval/code.tsv`, through `/api/rag/search` and
+  `/api/code/search` (router host only); results in `~/ai-env/evals/retrieval/`. README.md has
+  the baseline.
 - Tests build throwaway git repos with a real bug and fix commit and answer with a stub model; no
   test calls a real model or Gradle.
 - A change to the prompt bumps `answer.PROMPT_VERSION`.

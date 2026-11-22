@@ -1,0 +1,53 @@
+# Questions about documents_v2: id <TAB> question <TAB> the document(s) that answer it
+# (paths as ingest-watcher stores them, fnmatch patterns, alternatives separated by |).
+# Stable sources only: the wikis and documentation mirrors (news items are pruned after 90 days).
+ma-enterprise-d	What class of starship was the USS Enterprise-D?	memory-alpha/USS Enterprise (NCC-1701-D).md | memory-alpha/Galaxy class.md
+ma-picard	Where did Jean-Luc Picard grow up, and where was his family vineyard?	memory-alpha/Jean-Luc Picard.md
+ma-borg	How do the Borg assimilate other species into the Collective?	memory-alpha/Borg.md
+ma-surak	Who was the Vulcan philosopher who taught logic over emotion?	memory-alpha/Surak.md | memory-alpha/Vulcan.md
+ma-kolinahr	What is the Vulcan ritual that purges all remaining emotion?	memory-alpha/Kolinahr.md
+ma-ds9	Which space station near Bajor did Benjamin Sisko command?	memory-alpha/Deep Space 9.md
+ma-data	Who built the android Data, and on which colony?	memory-alpha/Data.md
+ma-qonos	What is the name of the Klingon homeworld?	memory-alpha/Qo'noS.md | memory-alpha/Klingon.md
+ma-spock	Who were the parents of Spock?	memory-alpha/Spock.md
+wp-han	Who was the captain of the Millennium Falcon before Rey?	wookieepedia/Han Solo.md | wookieepedia/Millennium Falcon.md
+wp-falcon	What kind of freighter is the Millennium Falcon?	wookieepedia/Millennium Falcon.md
+wp-deathstar	How did the Rebel Alliance destroy the first Death Star?	wookieepedia/Death Star.md
+wp-yoda	Which Jedi Master trained Luke Skywalker on Dagobah?	wookieepedia/Yoda.md | wookieepedia/Luke Skywalker.md
+wp-anakin	How did Anakin Skywalker become Darth Vader?	wookieepedia/Anakin Skywalker.md
+wp-tatooine	What is the desert planet where Luke Skywalker grew up?	wookieepedia/Tatooine.md | wookieepedia/Luke Skywalker.md
+md-stark	How did Tony Stark first build his armor?	marvel-database/Anthony Stark (Earth-616).md
+md-rogers	How did Steve Rogers become Captain America?	marvel-database/Steven Rogers (Earth-616).md
+md-parker	How did Peter Parker get his spider powers?	marvel-database/Peter Parker (Earth-616).md
+md-mjolnir	What are the powers of Thor's hammer Mjolnir?	marvel-database/Mjolnir.md | marvel-database/Thor Odinson (Earth-616).md
+md-thor	Who is Thor Odinson's father?	marvel-database/Thor Odinson (Earth-616).md
+av-oliver	What is Oliver Queen's vigilante identity in Star City?	arrowverse/arrow.fandom.com/wiki/Oliver_Queen*.html
+av-barry	How did Barry Allen get his super speed?	arrowverse/arrow.fandom.com/wiki/Barry_Allen_(Earth-1)*.html
+av-kara	What is Kara Danvers' Kryptonian name?	arrowverse/arrow.fandom.com/wiki/Kara_Danvers*.html
+sai-qdrant	How do I configure Qdrant as a vector store in Spring AI?	spring-ai-docs/*/vectordbs/qdrant.html
+sai-pgvector	How do I use PostgreSQL pgvector as a Spring AI vector store?	spring-ai-docs/*/vectordbs/pgvector.html
+sai-milvus	How does Spring AI connect to a Milvus vector database?	spring-ai-docs/*/vectordbs/milvus.html
+sai-tool-search	How can Spring AI search for tools dynamically instead of sending them all?	spring-ai-docs/*/guides/dynamic-tool-search.html
+bd-spring-ai	How do I get started with Spring AI?	baeldung/*/spring-ai.html
+bd-mcp	How do I use the Model Context Protocol with Spring AI?	baeldung/*/spring-ai-model-context-protocol-mcp.html
+bd-jackson-ctor	How does Jackson deserialize JSON into a constructor with several parameters?	baeldung/*/jackson-deserialization-multi-param-constructor.html
+bd-jmod	What is the JMOD file format in Java?	baeldung/*/java-jmod-file-format.html
+bd-di	How does dependency injection work in Spring?	baeldung/*/spring-dependency-injection.html
+bd-skills	How do I use Anthropic agent skills from Spring AI?	baeldung/*/spring-ai-anthropic-agent-skills.html
+l4j-rag	How do I build retrieval-augmented generation with LangChain4j?	langchain4j-docs/*/tutorials/rag/index.html
+l4j-memory	How does chat memory work in LangChain4j?	langchain4j-docs/*/tutorials/chat-memory/index.html
+l4j-tools	How do I let a LangChain4j model call my Java methods as tools?	langchain4j-docs/*/tutorials/tools/index.html
+l4j-structured	How do I get structured output (JSON into a Java object) from LangChain4j?	langchain4j-docs/*/tutorials/structured-outputs/index.html
+l4j-streaming	How do I stream a model's response token by token in LangChain4j?	langchain4j-docs/*/tutorials/response-streaming/index.html
+l4j-guardrails	What are input and output guardrails in LangChain4j?	langchain4j-docs/*/tutorials/guardrails/index.html
+l4j-mcp	How does LangChain4j connect to an MCP server?	langchain4j-docs/*/tutorials/mcp/index.html
+l4j-ai-services	What are AI Services in LangChain4j?	langchain4j-docs/*/tutorials/ai-services/index.html
+qd-hybrid	How do I combine dense and sparse vectors in a Qdrant hybrid search with FastEmbed?	qdrant-doc/*/hybrid-search-fastembed/index.html | qdrant-doc/*/reranking-hybrid-search/index.html | qdrant-doc/*/cloud-inference-hybrid-search/index.html
+qd-rerankers	Which rerankers does FastEmbed support?	qdrant-doc/*/fastembed-rerankers/index.html
+qd-colbert	How do I use ColBERT late interaction with FastEmbed?	qdrant-doc/*/fastembed-colbert/index.html
+qd-splade	What is SPLADE and how do I use it with FastEmbed?	qdrant-doc/*/fastembed-splade/index.html
+qd-search-as-you-type	How do I build search as you type with Qdrant?	qdrant-doc/*/search-as-you-type/index.html
+qd-async	How do I use the Qdrant Python client asynchronously?	qdrant-doc/*/async-api/index.html
+qd-code-search	How do I build semantic code search with Qdrant?	qdrant-doc/*/tutorials-develop/code-search/index.html
+qd-ann-recall	How do I measure the recall of approximate nearest neighbor search in Qdrant?	qdrant-doc/*/ann-recall/index.html
+qd-edge-snapshots	How do snapshots work in Qdrant Edge?	qdrant-doc/*/edge-api/snapshots/index.html
