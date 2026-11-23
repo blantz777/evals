@@ -7,8 +7,15 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-KINDS = ("fix", "feature", "tests", "review", "plan")
-ROLE_OF = {"fix": "coder", "feature": "coder", "tests": "coder", "review": "critic", "plan": "planner"}
+KINDS = ("fix", "feature", "tests", "review", "plan", "pipeline")
+ROLE_OF = {
+    "fix": "coder",
+    "feature": "coder",
+    "tests": "coder",
+    "review": "critic",
+    "plan": "planner",
+    "pipeline": "coder",
+}
 TASKS_DIR = Path(__file__).resolve().parent.parent / "tasks"
 
 
@@ -36,7 +43,9 @@ class Task:
     # replace} with find occurring once. The repo's own tests at base then grade the task.
     plant: tuple[dict, ...] = ()
     role: str = ""
-    notes: str = ""
+    notes: str = ""  # for people reading the task; never shown to the model (it can name the bug)
+    repeats: int = 0  # runs of this task per eval run; 0: the run's --repeat
+    tool: str = "fix_issue"  # a pipeline task's git-agent tool
     extra: dict = field(default_factory=dict, compare=False)
 
     @property
@@ -52,7 +61,7 @@ def parse(text: str, source: str = "<task>") -> Task:
         raise ValueError(f"{source}: missing {', '.join(missing)}")
     if data["kind"] not in KINDS:
         raise ValueError(f"{source}: kind must be one of {', '.join(KINDS)}")
-    if data["kind"] in ("fix", "feature") and not (
+    if data["kind"] in ("fix", "feature", "pipeline") and not (
         (data.get("fix") and data.get("hidden_tests")) or data.get("plant")
     ):
         raise ValueError(f"{source}: a {data['kind']} task needs fix and hidden_tests, or plant")

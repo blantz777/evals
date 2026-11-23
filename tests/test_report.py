@@ -29,7 +29,15 @@ def test_runs_load_oldest_first_and_skip_trials(tmp_path):
     (tmp_path / "20261124-020000" / "results.jsonl").write_text("\n")
     runs = report.load_runs(tmp_path)
     assert [r.id for r in runs] == ["20261121-020000", "20261122-020000", "20261122-090000-cand:7b"]
-    assert runs[0].roles["coder"] == {"model": "coder:27b", "tasks": 1, "passed": 0, "score": 0.0}
+    assert runs[0].roles["coder"] == {
+        "model": "coder:27b",
+        "tasks": 1,
+        "passed": 0,
+        "score": 0.0,
+        "repeats": 1,
+        "spread": [0, 0],
+        "sampling": "fixed",
+    }
     assert runs[2].candidate == "cand:7b" and runs[0].role("nope") == {}
     assert report.load_runs(tmp_path / "missing") == []
 
@@ -92,3 +100,37 @@ def test_main_rebuilds_and_marks_a_baseline(tmp_path, capsys):
     write_run(results, "20261130-030000", [row("a", False), row("b", False), row("c", False)])
     report.main(["--results", str(results), "--report", str(tmp_path / "r")])
     assert "regressed: coder" in capsys.readouterr().out
+
+
+def test_repeated_runs_show_rates_spread_and_compare_only_like_runs(tmp_path):
+    def rows(results, sampling="production", version=2):
+        out = []
+        for task, passes in results.items():
+            for n, p in enumerate(passes, 1):
+                r = row(task, p)
+                r.update(attempt=n, sampling=sampling, prompt_version=version)
+                out.append(r)
+        return out
+
+    # Five fixed-sampling runs at version 1 where everything passed: not comparable with the
+    # production runs that follow, so the drop below is no regression.
+    for day in range(1, 6):
+        write_run(tmp_path, f"202611{day:02}-020000", [row(t, True) for t in "abcde"])
+    for day in range(6, 11):
+        write_run(tmp_path, f"202611{day:02}-020000",
+                  rows({"a": [True] * 3, "b": [True] * 3, "c": [True, False, True]}))
+    write_run(tmp_path, "20261111-020000",
+              rows({"a": [False] * 3, "b": [True, True, False], "c": [True, False, True]}))
+    runs = report.load_runs(tmp_path)
+    latest = runs[-1]
+    assert latest.rate("b") == 2 / 3 and latest.rate("zz") is None
+    assert latest.role("coder")["spread"] == [1, 2]
+    assert latest.kind("coder") == ("production", 2)
+    drops = report.regressions(runs)
+    assert drops == ["a fails after passing 5 runs running"], drops
+    page = report.render(runs, datetime(2026, 11, 11))
+    assert "1.33/3 (1–2, 3 runs, production)" in page
+    assert "◧" in page and "class=part" in page
+    one = {"passed": 2, "tasks": 3, "sampling": "production"}
+    assert report._passed_cell(one) == "2/3 (production)"
+    assert report._passed_cell({"passed": 2, "tasks": 3}) == "2/3"

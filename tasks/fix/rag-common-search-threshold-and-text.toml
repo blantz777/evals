@@ -1,0 +1,25 @@
+id = "rag-common-search-threshold-and-text"
+kind = "fix"
+repo = "rag-common"
+base = "c7c8f5ca3d701d9423beec2b9a6644024d9dd9f5"
+instruction = "Two faults in the Qdrant search: QdrantSearcher.search returns chunks below the minScore it is given, and a decoded chunk's metadata carries the chunk's whole text a second time, under text_segment."
+files = [
+  "src/main/java/com/lantz/rag/QdrantSearcher.java",
+  "src/main/java/com/lantz/rag/ChunkPayload.java",
+]
+grade = "./gradlew test --tests 'com.lantz.rag.QdrantSearcherTest' --tests 'com.lantz.rag.ChunkPayloadTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+notes = "evals#1 multi-file: the score threshold dropped from the request; the text key no longer skipped"
+
+[[plant]]
+file = "src/main/java/com/lantz/rag/QdrantSearcher.java"
+find = """            .setScoreThreshold(minScore)
+"""
+replace = ""
+
+[[plant]]
+file = "src/main/java/com/lantz/rag/ChunkPayload.java"
+find = """            if (!RagContract.TEXT_SEGMENT.equals(key)) {
+              putValue(metadata, key, value);
+            }"""
+replace = """            putValue(metadata, key, value);"""

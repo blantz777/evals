@@ -78,12 +78,20 @@ def test_a_run_records_each_task_and_a_summary(cache, role, tmp_path):
     assert [r.passed for r in results] == [True, False]
     lines = [json.loads(l) for l in (out / "results.jsonl").read_text().splitlines()]
     assert [l["task"] for l in lines] == ["calc-add", "calc-later"]
-    assert lines[0]["prompt_version"] == 1
+    assert lines[0]["prompt_version"] == 2 and lines[0]["attempt"] == 1
     summary = json.loads((out / "summary.json").read_text())
     assert summary["run"] == "r5"
-    assert summary["roles"]["coder"] == {"model": "coder:27b", "tasks": 1, "passed": 1, "score": 1.0}
+    assert summary["roles"]["coder"] == {
+        "model": "coder:27b",
+        "tasks": 1,
+        "passed": 1,
+        "score": 1.0,
+        "repeats": 1,
+        "spread": [1, 1],
+        "sampling": "fixed",
+    }
     assert summary["roles"]["planner"]["score"] == 0.0
-    assert list(summary["errors"]) == ["calc-later"]
+    assert list(summary["errors"]) == ["calc-later#1"]
     assert runner.summary([]) == {"run": "", "roles": {}, "errors": {}}
 
 
@@ -153,3 +161,47 @@ def test_a_plant_that_doesnt_match_once_is_an_error(cache, role, tmp_path):
     task = tasks.parse(PLANTED.format(fix=cache["fix"]).replace('find = "a + b"', 'find = "zzz"'))
     result = runner.run_task(task, role, stub(""), "p", tmp_path / "o", cache=cache["dir"], work=tmp_path / "w")
     assert "plant: 'zzz' occurs 0 times in calc.py" in result.error
+
+
+def test_each_task_runs_repeat_times_and_its_own_repeats_wins(cache, role, tmp_path):
+    good = tasks.parse(task_toml(cache))
+    once = tasks.parse(task_toml(cache, id="calc-once", repeats=1))
+    answers = iter(
+        [answer_for("calc.py", FIXED), "wrong", answer_for("calc.py", FIXED), answer_for("calc.py", FIXED)]
+    )
+    out = tmp_path / "out"
+
+    def ask(role, prompt, model):
+        return runner.Reply(next(answers), 1, 1, 0.1)
+
+    results = runner.run(
+        [good, once], {"coder": role}, ask, "r6", out, repeat=3, cache=cache["dir"],
+        work=tmp_path / "work", sampling="production",
+    )
+
+    assert [(r.task, r.attempt, r.passed) for r in results] == [
+        ("calc-add", 1, True), ("calc-add", 2, False), ("calc-add", 3, True), ("calc-once", 1, True)
+    ]
+    assert {r.sampling for r in results} == {"production"}
+    assert (out / "answers" / "calc-add.2.txt").read_text() == "wrong"
+    coder = json.loads((out / "summary.json").read_text())["roles"]["coder"]
+    assert coder["tasks"] == 2 and coder["passed"] == 1.67 and coder["repeats"] == 3
+    assert coder["spread"] == [1, 2] and coder["sampling"] == "production"
+    # Old rows (no attempt, no sampling) count as one fixed run each.
+    old = runner.roles_of([{"role": "c", "task": "t", "model": "m", "passed": True, "score": 1.0}])
+    assert old["c"]["spread"] == [1, 1] and old["c"]["sampling"] == "fixed"
+
+
+def test_a_pipeline_task_needs_the_pipeline_runner(cache, role, tmp_path):
+    task = tasks.parse(task_toml(cache, kind="pipeline"))
+    seen = []
+
+    failed = runner.run_task(task, role, stub(""), "r7", tmp_path / "out", cache=cache["dir"],
+                             work=tmp_path / "w")
+    done = runner.run_task(
+        task, role, stub(""), "r7", tmp_path / "out", cache=cache["dir"], work=tmp_path / "w",
+        pipeline=lambda *a: seen.append(a) or setattr(a[4], "passed", True),
+    )
+
+    assert failed.error.startswith("RuntimeError: pipeline tasks need git-agent")
+    assert done.passed and done.role == "pipeline" and seen[0][0] is task

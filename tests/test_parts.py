@@ -151,9 +151,12 @@ def test_a_model_call_goes_through_the_gate_at_background_priority():
     try:
         url = f"http://127.0.0.1:{server.server_port}/ollama/ultra64/api/chat"
         role = Role("coder", "qwen", 32768, url, False, 12000)
-        reply = model.chat(role, "fix it", model="candidate:7b")
+        reply = model.chat(role, "fix it", model="candidate:7b", fixed=True)
+        model.chat(role, "fix it")
     finally:
         server.shutdown()
+    assert _Ollama.seen[-1][2]["options"] == {"num_ctx": 32768, "num_predict": 12000}
+    _Ollama.seen.pop()
     path, headers, body = _Ollama.seen[-1]
     assert path == "/ollama/ultra64/api/chat" and headers["X-Cluster-Priority"] == "background"
     assert body["model"] == "candidate:7b" and body["think"] is False and body["stream"] is False

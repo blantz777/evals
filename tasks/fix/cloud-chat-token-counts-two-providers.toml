@@ -1,0 +1,26 @@
+id = "cloud-chat-token-counts-two-providers"
+kind = "fix"
+repo = "cloud-chat"
+base = "45322eb5a35f81e2c8d29f2a3d0b5b741871acd4"
+instruction = "The token counts in CloudChatResponse are wrong for both chat providers: an Anthropic reply's input count is too low when the prompt cache is used (cache reads and writes are input too), and an OpenAI-compatible reply's input and output counts come back the wrong way round."
+files = [
+  "src/main/java/com/lantz/cloudchat/AnthropicMessagesChatProvider.java",
+  "src/main/java/com/lantz/cloudchat/OpenAiCompatibleChatProvider.java",
+  "src/main/java/com/lantz/cloudchat/CloudChatResponse.java",
+]
+grade = "./gradlew test --tests 'com.lantz.cloudchat.AnthropicMessagesChatProviderTest' --tests 'com.lantz.cloudchat.OpenAiCompatibleChatProviderTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 1200
+notes = "evals#1 multi-file: one bug in each provider; CloudChatResponse is the shared helper, unchanged"
+
+[[plant]]
+file = "src/main/java/com/lantz/cloudchat/AnthropicMessagesChatProvider.java"
+find = """CloudChatResponse.tokens(
+            usage, "input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"),"""
+replace = """CloudChatResponse.tokens(usage, "input_tokens"),"""
+
+[[plant]]
+file = "src/main/java/com/lantz/cloudchat/OpenAiCompatibleChatProvider.java"
+find = """CloudChatResponse.tokens(usage, "prompt_tokens"),
+        CloudChatResponse.tokens(usage, "completion_tokens"));"""
+replace = """CloudChatResponse.tokens(usage, "completion_tokens"),
+        CloudChatResponse.tokens(usage, "prompt_tokens"));"""

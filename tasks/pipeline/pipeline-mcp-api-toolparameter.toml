@@ -1,0 +1,19 @@
+# evals#1: the first task through git-agent's own pipeline (fix_issue: its prompt, build check and
+# retry), run by a private git-agent on scratch repos (evals/pipeline.py). Once a night: a run of
+# the tool takes minutes, and the spread comes from the nights.
+id = "pipeline-mcp-api-toolparameter"
+kind = "pipeline"
+tool = "fix_issue"
+repo = "mcp-api"
+base = "114ac844841321f3827d58ace7821cf15e0d1e2d"
+instruction = "A ToolParameter created with just a name and description is marked optional; parameters should be required unless declared optional."
+files = ["src/main/java/com/lantz/mcp/api/ToolParameter.java"]
+grade = "./gradlew test --tests 'com.lantz.mcp.api.ToolParameterTest' -x spotlessApply -x spotlessCheck -x jacocoTestCoverageVerification -q --console=plain"
+timeout = 3600
+repeats = 1
+notes = "the planted bug of mcp-api-toolparameter-default-optional, through fix_issue"
+
+[[plant]]
+file = "src/main/java/com/lantz/mcp/api/ToolParameter.java"
+find = "this(name, description, false);"
+replace = "this(name, description, true);"

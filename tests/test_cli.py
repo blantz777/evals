@@ -39,11 +39,11 @@ def test_a_run_of_chosen_tasks(setup, capsys):
     out_dir = setup["tmp"] / "out"
     seen = []
     code = cli.main(
-        args(setup, "--task", "calc-two", "--out", str(out_dir)),
+        args(setup, "--task", "calc-two", "--out", str(out_dir), "--repeat", "1"),
         stub(f"=== FILE: calc.py ===\n{FIXED}=== END ===\n", seen),
     )
     assert code == 0
-    assert "1/1 passed; results in" in capsys.readouterr().out
+    assert "1/1 runs passed (1 tasks); results in" in capsys.readouterr().out
     lines = (out_dir / "results.jsonl").read_text().splitlines()
     assert [json.loads(l)["task"] for l in lines] == ["calc-two"]
     assert seen[0][1] is None
@@ -71,11 +71,19 @@ def test_nothing_to_run_and_bad_arguments(setup, capsys):
 def test_the_default_model_call_is_the_real_one(setup, monkeypatch):
     calls = []
     monkeypatch.setattr(
-        cli.model, "chat", lambda role, prompt, model=None: calls.append(model) or stub("")(role, prompt, model)
+        cli.model,
+        "chat",
+        lambda role, prompt, model=None, fixed=False: calls.append((model, fixed))
+        or stub("")(role, prompt, model),
     )
     monkeypatch.setattr(cli, "DEFAULT_RESULTS", setup["tmp"] / "results")
     assert cli.main(args(setup, "--task", "calc-add")) == 0
-    assert calls == [None]
+    assert calls == [(None, False)] * 3
+    calls.clear()
+    assert cli.main(args(setup, "--task", "calc-add", "--repeat", "1", "--sampling", "fixed")) == 0
+    assert calls == [(None, True)]
+    with pytest.raises(SystemExit):
+        cli.main(args(setup, "--repeat", "0"))
 
 
 def test_main_reads_sys_argv(setup, monkeypatch):

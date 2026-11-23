@@ -8,8 +8,10 @@ The coding eval suite: README.md says what it does and how to run it; the plan a
   `.venv/bin/python -m pytest` or `cd ../cluster-build && ./check-all.sh evals`; 95% line + branch
   coverage, like every repo. CI shares this `.venv` (`ops/ci/ci-check.sh`).
 - `evals/`: `config.py` (cluster.properties + roles.toml), `tasks.py` (task files), `model.py` (one
-  Ollama call through the router's node gate, background priority), `answer.py` (prompt, answer →
-  files), `runner.py` (workspace, apply, hidden tests, grade, results), `cli.py` (`run.py`).
+  Ollama call through the router's node gate, background priority; production sampling unless
+  `fixed`), `answer.py` (prompt, answer → files), `runner.py` (workspace, apply, hidden tests,
+  grade, results; each task `--repeat` times, default 3), `pipeline.py` (pipeline tasks through a
+  private git-agent on scratch repos), `report.py`, `cli.py` (`run.py`).
 - `retrieval.py` / `evals/retrieval.py` (Ai-router#13): recall@k of the router's retrieval on
   `retrieval/documents.tsv` and `retrieval/code.tsv`, through `/api/rag/search` and
   `/api/code/search` (router host only); results in `~/ai-env/evals/retrieval/`. README.md has

@@ -10,6 +10,7 @@ change shows up as numbers.
 ./run.py                              # every task, results in ~/ai-env/evals/results/<run>/
 ./run.py --kind fix --task <id>       # some of them
 ./run.py --role coder --model qwen3.9:32b   # a candidate model for one role
+./run.py --repeat 1 --sampling fixed  # one run per task at temperature 0 (before evals#1)
 .venv/bin/python -m pytest            # the runner's own tests (95% line + branch gate)
 ```
 
@@ -22,17 +23,42 @@ change shows up as numbers.
    `PROMPT_VERSION`; scores from two versions aren't compared).
 3. One model call through the router's pass-through for the role's node
    (`cluster.ollama.<node>.gateway-url`, `X-Cluster-Priority: background`), with the role's model
-   and `num_ctx` from `~/ai-env/cluster/cluster.properties` (or `$CLUSTER_CONFIG`), `temperature`
-   0 and seed 42. `roles.toml` maps each role to its node and keys.
+   and `num_ctx` from `~/ai-env/cluster/cluster.properties` (or `$CLUSTER_CONFIG`). `roles.toml`
+   maps each role to its node and keys. Sampling is production's (`--sampling production`, the
+   default since evals#1): no temperature or seed, so the model's own defaults apply, as in
+   git-agent's calls. `--sampling fixed` is temperature 0 and seed 42; the judge always is.
+   A task's `notes` are for people and never reach the model (before prompt version 2 they did,
+   and named the planted bug).
 4. The answer's files written back, cleaned like git-agent cleans a coder's answer.
 5. The fix commit's tests (`hidden_tests`) checked out on top, so the model never sees them; then
    the task's `grade` command, which passes on exit 0.
-6. One JSON line per task in `results.jsonl` (score, pass, seconds, tokens, the grader's last
-   lines, any error), the answer in `answers/<task>.txt`, and `summary.json` per role.
+6. One JSON line per run of a task in `results.jsonl` (attempt, sampling, score, pass, seconds,
+   tokens, the grader's last lines, any error), the answer in `answers/<task>.txt` (later runs
+   `<task>.<n>.txt`), and `summary.json` per role.
+
+**Several runs per task** (evals#1): each task runs `--repeat` times (default 3; a task's own
+`repeats` wins), so a model that passes a task two times in three shows as 0.67, not as pass or
+fail by luck. A role's "passed" is the sum of its tasks' pass rates, with the spread (the fewest
+and most passed in one attempt). The report shows ◧ for a task that passed in some runs, and
+compares a run only with runs of the same sampling and prompt version, so the switch to
+production sampling isn't flagged as a regression.
+
+**Pipeline tasks** (`tasks/pipeline/`, kind `pipeline`, `evals/pipeline.py`): the task goes
+through git-agent's own pipeline (`tool`, default `fix_issue`: its prompt, build check, retry and
+edit blocks), not one model call, so a git-agent change shows. Each run starts a private git-agent
+from its jar (the deployed `~/ai-env/git-agent/git-agent-0.0.1-SNAPSHOT.jar`, or `--git-agent-jar`)
+on a free port, with only scratch repos (a bare clone of the cache with branch `eval/<id>`, the
+planted bug committed on it), the pull-request flow, app requests and pruning off, and its
+workspace, run records and log in the task's scratch folder: nothing reaches Forgejo or the real
+git-agent. The tool is called over MCP; the proposal branch it pushes is checked out, hidden tests
+added (mined tasks), and the grade run. Tokens come from git-agent's run record (git-agent#18),
+kept with the tool's report in `pipeline/<task>.<attempt>/`. One run a night (`repeats = 1`).
 
 ## Tasks
 
-`tasks/<kind>/<id>.toml`, kinds `fix`, `feature`, `tests`, `review`, `plan`:
+`tasks/<kind>/<id>.toml`, kinds `fix`, `feature`, `tests`, `review`, `plan`, `pipeline`. Two fix
+tasks span two files (`cloud-chat-token-counts-two-providers`,
+`rag-common-search-threshold-and-text`: a bug planted in each, both test classes graded):
 
 ```toml
 id = "ai-router-session-id-null"

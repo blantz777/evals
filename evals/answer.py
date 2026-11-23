@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2  # 2 (evals#1): a task's notes are no longer in the prompt
 
 _FILE = re.compile(r"^=== FILE: (.+?) ===\s*$", re.M)
 _END = re.compile(r"^=== END ===\s*$", re.M)

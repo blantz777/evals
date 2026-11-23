@@ -46,6 +46,8 @@ class Result:
     grader: str = ""
     error: str = ""
     prompt_version: int = answer.PROMPT_VERSION
+    attempt: int = 1  # which of the task's runs this is (evals#1: several per task)
+    sampling: str = "fixed"  # "production" (the model's own defaults) or "fixed" (temperature 0)
 
 
 def git(cwd: Path, *args: str) -> str:
@@ -123,13 +125,32 @@ def run_task(
     model: str | None = None,
     keep: bool = False,
     judge: Role | None = None,
+    attempt: int = 1,
+    sampling: str = "fixed",
+    pipeline: Callable | None = None,
 ) -> Result:
     """One task end to end. A failure anywhere is recorded as the result's error, scored 0. The
     judge (review and plan tasks) always runs its own model, never a candidate."""
     start = time.monotonic()
-    result = Result(run_id, task.id, task.kind, role.name, model or role.model, 0.0, False, 0.0)
-    root = work / run_id / task.id
+    result = Result(
+        run_id,
+        task.id,
+        task.kind,
+        "pipeline" if task.kind == "pipeline" else role.name,
+        model or role.model,
+        0.0,
+        False,
+        0.0,
+        attempt=attempt,
+        sampling=sampling,
+    )
+    root = work / run_id / (task.id if attempt == 1 else f"{task.id}.{attempt}")
     try:
+        if task.kind == "pipeline":
+            if pipeline is None:
+                raise RuntimeError("pipeline tasks need git-agent (evals.pipeline)")
+            pipeline(task, cache, root, out, result)
+            return result
         tree = workspace(task, cache, root)
         plant(task, tree)
         for path in task.extra.get("remove", []):
@@ -145,7 +166,7 @@ def run_task(
     finally:
         if not keep:
             shutil.rmtree(root, ignore_errors=True)
-    result.seconds = round(time.monotonic() - start, 1)
+        result.seconds = round(time.monotonic() - start, 1)
     return result
 
 
@@ -154,7 +175,8 @@ def _asked(task: Task, reply: Reply, out: Path, result: Result) -> None:
     result.prompt_tokens = reply.prompt_tokens
     result.output_tokens = reply.output_tokens
     (out / "answers").mkdir(parents=True, exist_ok=True)
-    (out / "answers" / f"{task.id}.txt").write_text(reply.text)
+    name = task.id if result.attempt == 1 else f"{task.id}.{result.attempt}"
+    (out / "answers" / f"{name}.txt").write_text(reply.text)
 
 
 def _code(task, role, ask, model, tree: Path, out: Path, result: Result) -> None:
@@ -162,7 +184,7 @@ def _code(task, role, ask, model, tree: Path, out: Path, result: Result) -> None
     coverage of the class they test)."""
     subject = task.extra.get("subject", "")
     current = {p: (tree / p).read_text() if (tree / p).exists() else "" for p in task.files}
-    reply = ask(role, answer.coding_prompt(task.instruction, current, task.notes), model)
+    reply = ask(role, answer.coding_prompt(task.instruction, current), model)
     _asked(task, reply, out, result)
     allowed = tuple(p for p in task.files if p != subject)
     changed = answer.files_from(reply.text, allowed)
@@ -261,34 +283,71 @@ def run(
     ask: Ask,
     run_id: str,
     out: Path,
+    repeat: int = 1,
     **options,
 ) -> list[Result]:
-    """Every task in order; results.jsonl grows as each finishes, summary.json at the end."""
+    """Every task in order, each run repeat times (or its own repeats); results.jsonl grows as each
+    run finishes, summary.json at the end."""
     out.mkdir(parents=True, exist_ok=True)
     results = []
     for task in tasks:
-        result = run_task(
-            task, roles[task.model_role], ask, run_id, out, judge=roles.get("judge"), **options
-        )
-        results.append(result)
-        with (out / "results.jsonl").open("a") as f:
-            f.write(json.dumps(asdict(result)) + "\n")
+        for attempt in range(1, (task.repeats or repeat) + 1):
+            result = run_task(
+                task,
+                roles[task.model_role],
+                ask,
+                run_id,
+                out,
+                judge=roles.get("judge"),
+                attempt=attempt,
+                **options,
+            )
+            results.append(result)
+            with (out / "results.jsonl").open("a") as f:
+                f.write(json.dumps(asdict(result)) + "\n")
     (out / "summary.json").write_text(json.dumps(summary(results), indent=2) + "\n")
     return results
 
 
 def summary(results: list[Result]) -> dict:
-    """Per role: tasks, passed, mean score; plus the run's errors."""
-    by_role: dict[str, dict] = {}
-    for r in results:
-        s = by_role.setdefault(r.role, {"model": r.model, "tasks": 0, "passed": 0, "score": 0.0})
-        s["tasks"] += 1
-        s["passed"] += int(r.passed)
-        s["score"] += r.score
-    for s in by_role.values():
-        s["score"] = round(s["score"] / s["tasks"], 3)
+    """Per role: tasks, passed and mean score (each task's runs averaged, so a task passed in two of
+    three runs counts 0.67), the spread (fewest and most passed of the run's attempts), and the
+    run's errors."""
     return {
         "run": results[0].run if results else "",
-        "roles": by_role,
-        "errors": {r.task: r.error for r in results if r.error},
+        "roles": roles_of([asdict(r) for r in results]),
+        "errors": {f"{r.task}#{r.attempt}": r.error for r in results if r.error},
     }
+
+
+def roles_of(rows: list[dict]) -> dict[str, dict]:
+    """Per role, from a run's result rows (old rows have no attempt: one run each)."""
+    by_role: dict[str, dict[str, list[dict]]] = {}
+    for r in rows:
+        by_role.setdefault(r["role"], {}).setdefault(r["task"], []).append(r)
+    out = {}
+    for role, tasks in by_role.items():
+        attempts = max(len(v) for v in tasks.values())
+        # A task run fewer times than the others (its own repeats) counts its pass rate each time.
+        per_attempt = [
+            round(sum(_passed_in(v, n) for v in tasks.values()), 2) for n in range(1, attempts + 1)
+        ]
+        first = next(iter(tasks.values()))[0]
+        out[role] = {
+            "model": first["model"],
+            "tasks": len(tasks),
+            "passed": round(sum(sum(x["passed"] for x in v) / len(v) for v in tasks.values()), 2),
+            "score": round(sum(sum(x["score"] for x in v) / len(v) for v in tasks.values()), 3),
+            "repeats": attempts,
+            "spread": [min(per_attempt), max(per_attempt)],
+            "sampling": first.get("sampling", "fixed"),
+        }
+    return out
+
+
+def _passed_in(rows: list[dict], attempt: int) -> float:
+    """A task's result in one attempt: 1 or 0, or its pass rate when it didn't run that time."""
+    for r in rows:
+        if r.get("attempt", 1) == attempt:
+            return float(bool(r["passed"]))
+    return sum(bool(r["passed"]) for r in rows) / len(rows)
