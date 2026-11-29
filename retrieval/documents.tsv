@@ -1,4 +1,4 @@
-# Questions about documents_v2: id <TAB> question <TAB> the document(s) that answer it
+# Questions about the RAG collection (alias documents): id <TAB> question <TAB> the document(s) that answer it
 # (paths as ingest-watcher stores them, fnmatch patterns, alternatives separated by |).
 # Stable sources only: the wikis and documentation mirrors (news items are pruned after 90 days).
 ma-enterprise-d	What class of starship was the USS Enterprise-D?	memory-alpha/USS Enterprise (NCC-1701-D).md | memory-alpha/Galaxy class.md

@@ -9,6 +9,7 @@ ways to embed each chunk, compared on the same sample:
 
 - stored:  the vector in the live collection (the chunk text alone; today's retrieval);
 - title:   "<document title>\\n" + the chunk text, no model;
+- title+summary: the title, the document's one-line summary where it has one, the chunk;
 - context: one sentence from the fast model situating the chunk in its document (the document's
            first chunks and the chunk itself in the prompt), + "\\n" + the chunk text.
 
@@ -148,6 +149,17 @@ def heads(sample: dict) -> dict[str, str]:
     return out
 
 
+def summaries(sample: dict) -> dict[str, str]:
+    """Each document's one-line summary (ingest-watcher's `summary` payload), where it has one."""
+    out = {}
+    for path in sorted({c["path"] for c in sample.values()}):
+        first = scroll({"must": [{"key": "path", "match": {"value": path}}]}, with_vector=False, limit=1)
+        text = (first[0]["payload"].get("summary") or "").strip() if first else ""
+        if text:
+            out[path] = text
+    return out
+
+
 def title(path: str) -> str:
     name = path.rsplit("/", 1)[-1]
     stem = name.rsplit(".", 1)[0] if "." in name else name
@@ -231,6 +243,12 @@ def main(argv: list[str] | None = None) -> int:
     variants["title"] = dict(zip(ids, title_vecs))
     ctx_vecs = embed(args.router, [ctx[i] + "\n" + sample[i]["text"] for i in ids])
     variants["context"] = dict(zip(ids, ctx_vecs))
+    summary = summaries(sample)
+    print(f"summaries: {len(summary)} of {docs} documents")
+    ts_vecs = embed(args.router, ["\n".join(x for x in (title(sample[i]["path"]),
+                                                         summary.get(sample[i]["path"], ""),
+                                                         sample[i]["text"]) if x) for i in ids])
+    variants["title+summary"] = dict(zip(ids, ts_vecs))
     results = {}
     for name, vectors in variants.items():
         ranks = [retrieval.rank(ranked_paths(qv, ids, vectors, sample), q["expected"])
@@ -238,10 +256,10 @@ def main(argv: list[str] | None = None) -> int:
         results[name] = {"scores": retrieval.score(ranks),
                          "questions": [{"id": q["id"], "rank": r} for q, r in zip(questions, ranks)]}
     (args.out / "results.json").write_text(json.dumps(results, indent=1))
-    print(f"{'variant':<9} " + " ".join(f"{'R@' + str(k):>6}" for k in retrieval.KS) + f" {'MRR':>6}")
+    print(f"{'variant':<14} " + " ".join(f"{'R@' + str(k):>6}" for k in retrieval.KS) + f" {'MRR':>6}")
     for name, res in results.items():
         s = res["scores"]
-        print(f"{name:<9} " + " ".join(f"{s[f'recall@{k}']:6.2f}" for k in retrieval.KS)
+        print(f"{name:<14} " + " ".join(f"{s[f'recall@{k}']:6.2f}" for k in retrieval.KS)
               + f" {s['mrr']:6.2f}")
     return 0
 

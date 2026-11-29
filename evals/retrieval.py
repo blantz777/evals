@@ -1,7 +1,7 @@
 """The retrieval eval (Ai-router#13): recall@k of the router's retrieval on golden question sets.
 
 Two sets in retrieval/:
-- documents.tsv: questions about documents_v2 (the RAG collection), each with the document(s)
+- documents.tsv: questions about the RAG collection (the alias `documents`; documents_v3 since 2026-11-28), each with the document(s)
   that answer it, as paths with fnmatch patterns and alternatives (`a.md | b*.html`);
 - code.tsv: questions about the cluster's own code (code_v1), each with the file(s) that answer it,
   as `repo/path` patterns.
