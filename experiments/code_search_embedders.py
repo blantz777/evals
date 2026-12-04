@@ -208,7 +208,7 @@ def main():
             continue
         index = summaries(graph)
         codes, summs = [], []
-        for path, symbol, s, e in chunk_list:
+        for path, _symbol, s, e in chunk_list:
             codes.append("\n".join((repo / path).read_text(errors="replace").split("\n")[s - 1:e]))
             summs.append(summary_for(index, path, s, e))
         texts = {

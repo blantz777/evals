@@ -6,11 +6,10 @@ import subprocess
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from pathlib import Path
 
 import pytest
 
-from conftest import BUGGY, FIXED, sh, task_toml
+from conftest import BUGGY, sh, task_toml
 
 from evals import pipeline, runner, tasks
 

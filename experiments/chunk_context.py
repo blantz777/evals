@@ -115,7 +115,7 @@ def chunk(point: dict) -> dict:
 def build_sample(router: str, questions: list[dict]) -> tuple[dict, list[list[float]]]:
     sample: dict[str, dict] = {}
     qvecs = embed(router, [q["question"] for q in questions])
-    for q, vec in zip(questions, qvecs):
+    for _q, vec in zip(questions, qvecs):
         hits = qdrant(f"/collections/{COLLECTION}/points/search",
                       {"vector": vec, "limit": NEAREST, "with_payload": True, "with_vector": True})
         for h in hits:
