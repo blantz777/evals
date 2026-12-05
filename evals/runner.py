@@ -99,10 +99,12 @@ def plant(task: Task, tree: Path) -> None:
 def grade(task: Task, tree: Path) -> tuple[bool, str]:
     """Runs the task's grade command, on its JDK when it names one; passes on exit 0. Returns the
     end of its output."""
-    env = None
+    # No .pyc files: verify() grades a tree twice, and a file changed within the same second to
+    # one of the same size would run from the first grade's stale bytecode.
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
     if task.java:
         home = java_home(task.java)
-        env = {**os.environ, "JAVA_HOME": str(home), "PATH": f"{home}/bin:{os.environ['PATH']}"}
+        env |= {"JAVA_HOME": str(home), "PATH": f"{home}/bin:{os.environ['PATH']}"}
     try:
         done = subprocess.run(
             task.grade, shell=True, cwd=tree, capture_output=True, text=True, timeout=task.timeout,
