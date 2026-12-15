@@ -2,3 +2,7 @@
 __pycache__/
 .coverage
 .pytest_cache/
+
+# The understand-anything knowledge graph is not in git: CI refreshes it after each green push
+# (cluster-build/ops/ci/ua-update.sh)
+.ua/
