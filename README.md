@@ -140,10 +140,10 @@ even in a candidate run. A change to the judge, like a change to a model, needs 
 
 `./retrieval.py` measures the router's retrieval, not a model: recall@1, @5 and @20 and MRR of two
 golden question sets, each asked in the vector order and in the reranker's.
-- `retrieval/documents.tsv` (50 questions): the RAG collection `documents_v2`, through the router's
+- `retrieval/documents.tsv` (50 questions): the RAG collection (the alias `documents`), through the router's
   `GET /api/rag/search` (both orders in one call). Stable sources only (the wikis and the
   documentation mirrors); news items are pruned after 90 days.
-- `retrieval/code.tsv` (17 questions): code search `code_v1`, through `GET /api/code/search` with
+- `retrieval/code.tsv` (17 questions): code search (`cluster.code-search.collection`), through `GET /api/code/search` with
   `rerank=false` and without.
 
 Each question names the document(s) that answer it as paths with fnmatch patterns and `|`
