@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """Runs tasks: a scratch clone at the task's base commit, the model's answer applied, the hidden
 tests added, the grade command run, one result recorded per task."""
 

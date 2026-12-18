@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """One model call: Ollama /api/chat, as git-agent's coder makes it (the role's num_ctx, think and
 num_predict), through the router's node gate at background priority. Sampled as production samples
 (git-agent sets no temperature or seed, so the model's own defaults apply; evals#1), or, with

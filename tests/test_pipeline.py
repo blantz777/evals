@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """evals.pipeline against a stand-in git-agent: a Python script started as the "java" command that
 answers health and MCP like git-agent and pushes a proposal branch to the scratch repo."""
 

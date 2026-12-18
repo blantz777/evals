@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """The prompt a coding task's model gets, and its answer turned back into files, cleaned the way
 git-agent cleans a coder's answer (fences, stray tags, tool-call lines), so formatting debris
 doesn't count against a model. PROMPT_VERSION changes whenever the prompt does: scores from two

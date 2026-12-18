@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """Eval tasks: one TOML file each under tasks/<kind>/<id>.toml, fixed so a task reruns the same way
 forever: the repo and commits, the instruction, the files the model may change, how it's graded."""
 

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """cluster-build#26 step 1: can code search find the right file without Claude's .ua summaries?
 
     python eval.py <out.json> <repo>...   (the reranker venv's Python)

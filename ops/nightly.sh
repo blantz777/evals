@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 # The nightly eval run (cluster-build#2, step 5): launchd starts it at 02:00
 # (ops/com.lantz.evals-nightly.plist; install with ops/install-nightly.sh). It runs every task
 # against each role's current model from a clean copy of ai/evals at origin/master

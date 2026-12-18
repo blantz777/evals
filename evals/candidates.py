@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """Candidate tasks from the repos' history (step 2 of the plan): commits that change one to three
 source files together with their tests, which make a fix or feature task whose hidden tests are
 that commit's own. It only lists them; each chosen task is then checked by running its grade with

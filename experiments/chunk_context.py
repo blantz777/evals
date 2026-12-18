@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """Chunk context experiment (cluster-build#18): does a line of context per chunk, embedded with it,
 find the right document more often? Measured with the retrieval golden set (retrieval/documents.tsv,
 Ai-router#13) on a sample, never the live collection: nothing is written to Qdrant.

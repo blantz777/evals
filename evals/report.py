@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """The report (step 4 of the plan): index.html in ~/ai-env/evals/report, which the router serves
 at /evals/. Per role, the latest run's score against the previous run, the last-7-runs average and
 the baseline; per task, a strip of its recent results; the slowest tasks; candidate runs apart.

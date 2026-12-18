@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """cluster-build#26 step 2: step 1's questions through the running router's code search.
 
     python code_search_endtoend.py <out.json> [router] [repo...]   (the reranker venv's Python)

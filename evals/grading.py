@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """Grading for the kinds that aren't pass/fail on hidden tests (step 3 of the plan): a tests task by
 the line coverage its tests reach, a review task by whether the critic named the planted bug (and
 how many clearly false claims it made), a plan task by the judge against its rubric. The judge is

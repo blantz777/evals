@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """Pipeline tasks (evals#1): a task run through git-agent's own pipeline (a tool such as fix_issue:
 its prompts, build check, retry and edit blocks), not one model call, so a git-agent change shows.
 

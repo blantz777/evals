@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """run.py's command line: which tasks, which roles or candidate model, where results go."""
 
 from __future__ import annotations

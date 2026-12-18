@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """Fixtures: a tiny repo with a real bug and its fix commit, its bare cache, and a stub model."""
 
 from __future__ import annotations

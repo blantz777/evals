@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """The cluster's settings the runner needs: each role's model, context and node, from
 cluster.properties (the installed copy, ~/ai-env/cluster/cluster.properties) and roles.toml."""
 

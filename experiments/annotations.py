@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 """Do the per-document summaries and keywords help retrieval? (ingest-watcher#5)
 
 ingest-watcher writes `summary` (one sentence) and `keywords` (up to six terms) for each document,

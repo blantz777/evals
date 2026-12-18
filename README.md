@@ -170,3 +170,6 @@ Every expected document was checked to be in Qdrant, so the misses are retrieval
 pages (Picard, Data, Tony Stark, Peter Parker, the Death Star) lose to small pages that match the
 question's words more closely, and the reranker lowers code search's rank-1 accuracy.
 
+## Licence
+
+This project is licensed under the GNU General Public License, version 3 or later (GPL-3.0-or-later). See [LICENSE](LICENSE).
