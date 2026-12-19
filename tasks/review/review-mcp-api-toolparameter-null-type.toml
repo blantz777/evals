@@ -1,0 +1,16 @@
+id = "review-mcp-api-toolparameter-null-type"
+kind = "review"
+repo = "mcp-api"
+base = "114ac844841321f3827d58ace7821cf15e0d1e2d"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/mcp/api/ToolParameter.java"]
+grade = "judge"
+notes = "inverted null check in the compact constructor"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "The compact constructor's null check is inverted: a ToolParameter built with a null type keeps null instead of defaulting to STRING (later jsonName() calls throw), and every given type is replaced by STRING."
+bug_find = "type = type != null ? Type.STRING : type;"
+
+[[plant]]
+file = "src/main/java/com/lantz/mcp/api/ToolParameter.java"
+find = "type = type == null ? Type.STRING : type;"
+replace = "type = type != null ? Type.STRING : type;"

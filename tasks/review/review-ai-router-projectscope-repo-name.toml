@@ -1,0 +1,16 @@
+id = "review-ai-router-projectscope-repo-name"
+kind = "review"
+repo = "Ai-router"
+base = "3dc25d95a94ca1d1c8eb8ec086a251cb9e6a1d97"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/airouter/code/ProjectScope.java"]
+grade = "judge"
+notes = "dropped negation in the repo-name validation"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "set() rejects valid repository names and accepts invalid ones: a session can never be scoped to a repo like 'spock', while any string that does not match the REPO pattern (path separators, spaces) is stored."
+bug_find = "|| REPO.matcher(repo.strip()).matches()) return false;"
+
+[[plant]]
+file = "src/main/java/com/lantz/airouter/code/ProjectScope.java"
+find = "|| !REPO.matcher(repo.strip()).matches()) return false;"
+replace = "|| REPO.matcher(repo.strip()).matches()) return false;"

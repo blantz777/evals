@@ -1,0 +1,16 @@
+id = "review-mcpclient-stalejars-once"
+kind = "review"
+repo = "mcpclient"
+base = "8dcaf6fdff4947cca28d0a7961f4e5aad418d0b8"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/mcpclient/StaleJars.java"]
+grade = "judge"
+notes = "swapped expected and new value in compareAndSet"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "removeOnce() never deletes anything: the flag starts false, so compareAndSet(true, false) fails, and stale mcp-*.jar files are never removed from the temp directory."
+bug_find = "DONE.compareAndSet(true, false)"
+
+[[plant]]
+file = "src/main/java/com/lantz/mcpclient/StaleJars.java"
+find = "DONE.compareAndSet(false, true)"
+replace = "DONE.compareAndSet(true, false)"

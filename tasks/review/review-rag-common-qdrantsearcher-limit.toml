@@ -1,0 +1,16 @@
+id = "review-rag-common-qdrantsearcher-limit"
+kind = "review"
+repo = "rag-common"
+base = "c7c8f5ca3d701d9423beec2b9a6644024d9dd9f5"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/rag/QdrantSearcher.java"]
+grade = "judge"
+notes = "off-by-one in the search limit"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "request() asks Qdrant for one more point than the caller's limit, so search() can return limit + 1 hits and topScore() (which asks for 1) reads two points."
+bug_find = ".setLimit(limit + 1);"
+
+[[plant]]
+file = "src/main/java/com/lantz/rag/QdrantSearcher.java"
+find = ".setLimit(limit);"
+replace = ".setLimit(limit + 1);"

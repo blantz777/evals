@@ -1,0 +1,16 @@
+id = "review-git-agent-pruner-enabled-flag"
+kind = "review"
+repo = "git-agent"
+base = "19ecd53084daba7441229ab23f8deecfa9a792af"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/gitagent/git/ProposalBranchPruner.java"]
+grade = "judge"
+notes = "negated enabled flag in scheduled()"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "The scheduled prune runs only when git-agent.prune.enabled is false: with the default (enabled) the nightly job never deletes merged proposal branches, and when an operator disables it, it deletes them anyway."
+bug_find = "if (!enabled) prune();"
+
+[[plant]]
+file = "src/main/java/com/lantz/gitagent/git/ProposalBranchPruner.java"
+find = "if (enabled) prune();"
+replace = "if (!enabled) prune();"

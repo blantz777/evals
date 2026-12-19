@@ -1,0 +1,16 @@
+id = "review-ai-router-coderepos-graph-cache"
+kind = "review"
+repo = "Ai-router"
+base = "3dc25d95a94ca1d1c8eb8ec086a251cb9e6a1d97"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/airouter/code/CodeRepos.java"]
+grade = "judge"
+notes = "inverted cache-validity comparison"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "The graph cache is used exactly when the file changed: an unchanged .ua/knowledge-graph.json is re-parsed on every call, and after the file is rewritten the stale cached graph is served."
+bug_find = "cached.modified() != modified"
+
+[[plant]]
+file = "src/main/java/com/lantz/airouter/code/CodeRepos.java"
+find = "cached.modified() == modified"
+replace = "cached.modified() != modified"

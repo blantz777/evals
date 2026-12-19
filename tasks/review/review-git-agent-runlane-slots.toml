@@ -1,0 +1,16 @@
+id = "review-git-agent-runlane-slots"
+kind = "review"
+repo = "git-agent"
+base = "19ecd53084daba7441229ab23f8deecfa9a792af"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/gitagent/status/RunLane.java"]
+grade = "judge"
+notes = "max turned into min when clamping the slot count"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "A lane never has more than one slot: Math.min(1, slots) caps every configured concurrency at 1 (and turns 0 or negative into itself), so lanes meant to run several tools at once serialize them."
+bug_find = "this.slots = Math.min(1, slots);"
+
+[[plant]]
+file = "src/main/java/com/lantz/gitagent/status/RunLane.java"
+find = "this.slots = Math.max(1, slots);"
+replace = "this.slots = Math.min(1, slots);"

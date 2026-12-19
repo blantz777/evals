@@ -1,0 +1,16 @@
+id = "review-rag-common-chunkpayload-missing-text"
+kind = "review"
+repo = "rag-common"
+base = "c7c8f5ca3d701d9423beec2b9a6644024d9dd9f5"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/rag/ChunkPayload.java"]
+grade = "judge"
+notes = "&& turned into || with == null: the missing-text guard is gone"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "toTextSegment dereferences a missing text value: a payload without the text-segment key throws a NullPointerException instead of yielding Optional.empty(), and a payload whose text is not a string is no longer skipped."
+bug_find = "if (text == null || text.hasStringValue()) {"
+
+[[plant]]
+file = "src/main/java/com/lantz/rag/ChunkPayload.java"
+find = "if (text != null && text.hasStringValue()) {"
+replace = "if (text == null || text.hasStringValue()) {"

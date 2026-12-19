@@ -1,0 +1,16 @@
+id = "review-mcpclient-reconnectbackoff-first-delay"
+kind = "review"
+repo = "mcpclient"
+base = "8dcaf6fdff4947cca28d0a7961f4e5aad418d0b8"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/mcpclient/ReconnectBackoff.java"]
+grade = "judge"
+notes = "off-by-one in the backoff exponent"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "delayAfter is off by one: the first failure waits 60 seconds instead of the 30-second INITIAL, every later delay is doubled too early, and the cap is reached a step sooner."
+bug_find = "final int doublings = Math.min(failures, 16);"
+
+[[plant]]
+file = "src/main/java/com/lantz/mcpclient/ReconnectBackoff.java"
+find = "final int doublings = Math.min(failures - 1, 16);"
+replace = "final int doublings = Math.min(failures, 16);"

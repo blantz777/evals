@@ -1,0 +1,16 @@
+id = "review-git-agent-filewalker-test-filter"
+kind = "review"
+repo = "git-agent"
+base = "19ecd53084daba7441229ab23f8deecfa9a792af"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/gitagent/util/FileWalker.java"]
+grade = "judge"
+notes = "dropped negation in the directory-walk filter"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "A directory walk now keeps only files under src/test and drops the main sources, the opposite of the documented 'exclude src/test/', so a review of a directory looks at test code only."
+bug_find = ".filter(p -> isTestPath(treeDir.toPath(), p))"
+
+[[plant]]
+file = "src/main/java/com/lantz/gitagent/util/FileWalker.java"
+find = ".filter(p -> !isTestPath(treeDir.toPath(), p))"
+replace = ".filter(p -> isTestPath(treeDir.toPath(), p))"

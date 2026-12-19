@@ -1,0 +1,16 @@
+id = "review-cloud-chat-openai-auth-header"
+kind = "review"
+repo = "cloud-chat"
+base = "45322eb5a35f81e2c8d29f2a3d0b5b741871acd4"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/cloudchat/OpenAiCompatibleChatProvider.java"]
+grade = "judge"
+notes = "inverted null check on the api key"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "The Authorization header is chosen backwards: with an API key no header is sent (every cloud call is rejected), and without a key the string 'Bearer null' is built and a NullPointerException is thrown by Map.of's null check."
+bug_find = "apiKey != null ? Map.of() : Map.of(\"Authorization\", \"Bearer \" + apiKey)"
+
+[[plant]]
+file = "src/main/java/com/lantz/cloudchat/OpenAiCompatibleChatProvider.java"
+find = "apiKey == null ? Map.of() : Map.of(\"Authorization\", \"Bearer \" + apiKey)"
+replace = "apiKey != null ? Map.of() : Map.of(\"Authorization\", \"Bearer \" + apiKey)"

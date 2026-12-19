@@ -1,0 +1,16 @@
+id = "review-spock-titlecontroller-input-cap"
+kind = "review"
+repo = "spock"
+base = "e4b6b5fc6eaeaf1641ca3666da18ce67a4ce44cc"
+instruction = "Review this file for bugs: say what is wrong, where (the line or the method), and why it matters. List only real problems."
+files = ["src/main/java/com/lantz/spock/assist/TitleController.java"]
+grade = "judge"
+notes = "wrong comparison operator on the input length"
+# What the review must find (step 3 grades it: the planted line or identifier, else the judge against expected).
+expected = "The input cap is inverted: a text shorter than MAX_INPUT hits substring(0, MAX_INPUT) and throws StringIndexOutOfBoundsException (every normal request fails), while a longer text is passed whole, uncut."
+bug_find = "text.length() >= MAX_INPUT ? text"
+
+[[plant]]
+file = "src/main/java/com/lantz/spock/assist/TitleController.java"
+find = "text.length() <= MAX_INPUT ? text"
+replace = "text.length() >= MAX_INPUT ? text"
